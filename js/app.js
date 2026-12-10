@@ -8775,7 +8775,9 @@ const App = {
         if (!row) return;
         const mark = document.createElement('span');
         mark.className = 'cw-read-mark text-[10px] text-gray-400 mt-0.5';
-        mark.textContent = chat.type === 'group' ? `อ่านแล้ว ${n}` : 'อ่านแล้ว';
+        const isEn = typeof i18nIsEnglish === 'function' && i18nIsEnglish();
+        mark.setAttribute('data-no-i18n', '');
+        mark.textContent = isEn ? (chat.type === 'group' ? `Read by ${n}` : 'Read') : (chat.type === 'group' ? `อ่านแล้ว ${n}` : 'อ่านแล้ว');
         row.appendChild(mark);
     },
 
@@ -8866,13 +8868,16 @@ const App = {
             statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-blue-500 rounded-full mr-1.5 animate-pulse"></span> ${this._esc(who ? who + ' ' : '')}${isEn ? 'is typing…' : 'กำลังพิมพ์…'}`;
             statusEl.className = 'text-xs text-blue-500 flex items-center';
         } else if (chat.status === 'online') {
-            statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span> ออนไลน์`;
+            statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span> ${isEn ? 'Online' : 'ออนไลน์'}`;
             statusEl.className = 'text-xs text-green-500 flex items-center';
         } else {
-            statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-gray-400 rounded-full mr-1.5"></span> ออฟไลน์`;
+            statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-gray-400 rounded-full mr-1.5"></span> ${isEn ? 'Offline' : 'ออฟไลน์'}`;
             statusEl.className = 'text-xs text-gray-400 flex items-center';
         }
+        statusEl.setAttribute('data-no-i18n', ''); // already in the chosen language
     },
+
+    _chatEn() { return typeof i18nIsEnglish === 'function' && i18nIsEnglish(); },
 
     /* send again a text message that failed (tap "ส่งไม่สำเร็จ") */
     async retryChatMessage(msgId) {
@@ -9793,8 +9798,8 @@ const App = {
 
             const editedHtmlMe = (m.isEdited ? `<span class="text-[10px] text-gray-400 mt-1">(แก้ไขแล้ว)</span>` : '')
                 + (m.failed ? (m.filePath || !m.text
-                    ? `<span class="text-[10px] text-red-500 mt-1"><i class="fa-solid fa-circle-exclamation"></i> ส่งไม่สำเร็จ</span>`
-                    : `<button type="button" onclick="App.retryChatMessage('${this._esc(String(m.id))}')" class="text-[10px] text-red-500 mt-1 hover:underline"><i class="fa-solid fa-rotate-right"></i> ส่งไม่สำเร็จ · แตะเพื่อส่งอีกครั้ง</button>`) : '');
+                    ? `<span class="text-[10px] text-red-500 mt-1" data-no-i18n><i class="fa-solid fa-circle-exclamation"></i> ${this._chatEn() ? 'Not sent' : 'ส่งไม่สำเร็จ'}</span>`
+                    : `<button type="button" onclick="App.retryChatMessage('${this._esc(String(m.id))}')" class="text-[10px] text-red-500 mt-1 hover:underline" data-no-i18n><i class="fa-solid fa-rotate-right"></i> ${this._chatEn() ? 'Not sent · tap to try again' : 'ส่งไม่สำเร็จ · แตะเพื่อส่งอีกครั้ง'}</button>`) : '');
             if (isMe) {
                 return `
                     ${timeDividerHtml}
