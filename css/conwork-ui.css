@@ -943,3 +943,101 @@ html:not(.dark) body.cw-ui[data-page="profile"] main .text-gray-400 {
 html:not(.dark) body.cw-ui .view-section .text-red-500 {
     color: #C2413A !important;
 }
+
+/* ============================================================
+   Proportions on phones and small tablets (≤ 640px)
+   One rhythm: 16px page padding, 16px card padding, 12px gaps,
+   40px controls, 24px figures — so nothing looks oversized next to its label.
+   ============================================================ */
+@media (max-width: 640px) {
+    body.cw-ui .view-section.p-6 {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        padding-top: 16px !important;
+    }
+
+    body.cw-ui .view-section .rounded-2xl.p-6,
+    body.cw-ui .view-section .rounded-2xl.p-5 {
+        padding: 16px !important;
+    }
+
+    /* primary / secondary actions: 40px tall, 15px label */
+    body.cw-ui .view-section button.bg-blue-600,
+    body.cw-ui .view-section a.bg-blue-600,
+    body.cw-ui .view-section button.border.bg-white {
+        min-height: 40px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+        font-size: 15px !important;
+    }
+
+    /* figures in stat cards */
+    body.cw-ui .view-section .text-3xl.font-bold,
+    body.cw-ui .view-section .text-2xl.font-bold {
+        font-size: 24px !important;
+        line-height: 1.15 !important;
+    }
+
+    /* ---- Team view ---- */
+    body.cw-ui #team-header-container {
+        margin-bottom: 12px !important;
+    }
+
+    body.cw-ui #view-team .grid.grid-cols-2 {
+        gap: 10px !important;
+        margin-bottom: 12px !important;
+    }
+
+    body.cw-ui #view-team [id^="team-filter-"],
+    body.cw-ui #view-team .grid.grid-cols-2 > div {
+        padding: 12px 14px !important;
+        border-radius: 16px !important;
+        gap: 6px !important;
+    }
+
+    body.cw-ui #view-team .grid.grid-cols-2 .w-10.h-10 {
+        width: 32px !important;
+        height: 32px !important;
+        font-size: 15px !important;
+    }
+
+    /* search + filters: one compact card, filters scroll sideways instead of stacking 3 rows */
+    body.cw-ui #view-team .rounded-xl.p-3.flex-wrap {
+        padding: 10px !important;
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
+        flex-direction: column;
+        align-items: stretch !important;
+        position: relative;
+        padding-right: 56px !important;
+    }
+
+    body.cw-ui #view-team .rounded-xl.p-3.flex-wrap > .flex.gap-2.flex-wrap {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    body.cw-ui #view-team .rounded-xl.p-3.flex-wrap > .flex.gap-2.flex-wrap::-webkit-scrollbar { display: none; }
+
+    body.cw-ui #view-team .rounded-xl.p-3.flex-wrap select,
+    body.cw-ui #view-team .rounded-xl.p-3.flex-wrap button {
+        min-height: 36px !important;
+        height: 36px;
+        font-size: 14px !important;
+        border-radius: 999px !important;
+        white-space: nowrap;
+        flex: 0 0 auto;
+    }
+
+    body.cw-ui #view-team .rounded-xl.p-3.flex-wrap input {
+        min-height: 40px !important;
+        font-size: 15px !important;
+    }
+
+    body.cw-ui #view-team .rounded-xl.p-3.flex-wrap > .flex.gap-2.shrink-0 {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+    }
+}
