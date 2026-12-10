@@ -1156,3 +1156,95 @@ body.cw-ui .cw-panel:has(#view-accounting:not(.hidden)) #main-header-title::afte
 }
 
 html.dark body.cw-ui .cw-panel:has(#view-accounting:not(.hidden)) #main-header-title::after { color: #F2B766; }
+
+/* ============================================================
+   Stability: calm, predictable motion (fixes the "jumpy" feel)
+   - nothing animates while the page is still loading (Tailwind CDN and
+     web fonts arrive after first paint; animating those changes made the
+     sidebar and panel creep into place)
+   - no spring overshoot or hover hop on buttons inside the app
+   - dialogs and menus fade/scale with a short ease-out
+   ============================================================ */
+html:not(.cw-ready) body.cw-ui *,
+html:not(.cw-ready) body.cw-ui *::before,
+html:not(.cw-ready) body.cw-ui *::after {
+    transition: none !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+}
+
+body.cw-ui #app-sidebar {
+    transition: width .22s cubic-bezier(.2, .8, .2, 1) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body.cw-ui button:not([data-no-bounce]),
+    body.cw-ui [role="button"]:not([data-no-bounce]),
+    body.cw-ui [role="switch"]:not([data-no-bounce]),
+    body.cw-ui a.nav-item,
+    body.cw-ui a.subnav-item {
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease,
+            box-shadow .15s ease, opacity .15s ease, scale .12s ease-out !important;
+    }
+
+    body.cw-ui button:not(:disabled):not([data-no-bounce]):hover,
+    body.cw-ui [role="button"]:not([aria-disabled="true"]):not([data-no-bounce]):hover {
+        translate: none !important;
+    }
+
+    body.cw-ui button:not(:disabled):not([data-no-bounce]):active,
+    body.cw-ui [role="button"]:not([aria-disabled="true"]):not([data-no-bounce]):active,
+    body.cw-ui a.nav-item:active,
+    body.cw-ui a.subnav-item:active {
+        scale: .98 !important;
+    }
+
+    /* text fields: glow ring only, no pop */
+    body.cw-ui input:focus,
+    body.cw-ui textarea:focus,
+    body.cw-ui select:focus {
+        animation: none !important;
+    }
+
+    /* dialogs and menus: short ease-out, no overshoot */
+    body.cw-ui .fixed.inset-0:not(.hidden):not(#app-sidebar) {
+        animation: cw-ui-fade .16s ease-out backwards !important;
+    }
+
+    body.cw-ui .fixed.inset-0:not(.hidden) > div:first-child:not(.absolute):not(.fixed) {
+        animation: cw-ui-pop .2s cubic-bezier(.2, .8, .2, 1) backwards !important;
+    }
+
+    /* card hover lift: transform only (GPU), never re-layout */
+    body.cw-ui #projects-container > div,
+    body.cw-ui #tm-grid > *,
+    body.cw-ui .cw-dash-kpis > div {
+        will-change: transform;
+    }
+}
+
+@keyframes cw-ui-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cw-ui-pop { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* ============================================================
+   Proportions on wide screens: reading views keep a comfortable width
+   (max ~1400px of content, centred) so cards and tables don't stretch
+   across 1920px+. Workspace views that benefit from width — messages,
+   calendar, the kanban board — stay full width.
+   Uses padding (not max-width) so the scrollbar stays at the panel edge.
+   ============================================================ */
+@media (min-width: 1024px) {
+    body.cw-ui #view-dashboard,
+    body.cw-ui #view-projects,
+    body.cw-ui #view-attendance,
+    body.cw-ui #view-team,
+    body.cw-ui #view-member-info,
+    body.cw-ui #view-add-member,
+    body.cw-ui #view-role-settings,
+    body.cw-ui #view-work-report,
+    body.cw-ui #view-accounting {
+        padding-left: max(32px, calc((100% - 1400px) / 2)) !important;
+        padding-right: max(32px, calc((100% - 1400px) / 2)) !important;
+        padding-top: 28px !important;
+    }
+}

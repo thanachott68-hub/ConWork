@@ -1955,8 +1955,11 @@
     <!-- phones: bottom navbar (ทีม · Mailbox · โปรไฟล์) and the "team.html · Mobile" look -->
     <link rel="stylesheet" href="css/team-mobile.css?v=2">
     <!-- ConWork layered UI (ux/ui-design) — loaded last -->
+    <!-- ConWork UI: turn animations on only after the page has settled (stops load-time jitter) -->
+    <script>window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('cw-ready')})})});</script>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/conwork-ui.css?v=11">
+    <link rel="stylesheet" href="css/conwork-ui.css?v=12">
     <script src="js/team-mobile.js?v=1"></script>
     <!-- installable app + system notifications (all screen sizes) -->
     <script src="js/pwa.js?v=2"></script>
