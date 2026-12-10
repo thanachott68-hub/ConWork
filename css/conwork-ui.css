@@ -913,3 +913,33 @@ html.dark body.cw-ui #settings-modal .w-8.h-8.rounded-full[class*="-100"] {
 body.cw-ui #settings-modal button.rounded-md {
     border-radius: 999px !important;
 }
+
+/* ============================================================
+   Dark mode fixes found in the audit
+   ============================================================ */
+/* blue labels on dark chips/segments were 2.8:1; lift to a light blue (≥ 7:1) */
+html.dark body.cw-ui .view-section .text-blue-600,
+html.dark body.cw-ui .view-section .text-blue-700 {
+    color: #9DBBF8 !important;
+}
+
+/* light status boxes that had no dark variant (time & leave summary) */
+html.dark body.cw-ui .view-section .bg-rose-50 { background: #3A1D24 !important; border-color: rgba(244, 114, 182, .25) !important; }
+html.dark body.cw-ui .view-section .bg-rose-50.text-rose-700,
+html.dark body.cw-ui .view-section .bg-rose-50 .text-rose-700 { color: #F9A8C4 !important; }
+
+/* Light mode: gray-400 text (#94A3B8) was 2.6:1 on white — captions, empty states,
+   chart labels, names. Use the muted ink (4.8:1) inside the app views. */
+html:not(.dark) body.cw-ui .view-section .text-gray-400,
+html:not(.dark) body.cw-ui [id$="-modal"] .text-gray-400,
+html:not(.dark) body.cw-ui[data-page="team"] main .text-gray-400,
+html:not(.dark) body.cw-ui[data-page="team"] main .text-gray-500,
+html:not(.dark) body.cw-ui[data-page="profile"] main .text-gray-400 {
+    color: var(--cw-muted) !important;
+}
+
+/* Light mode: red-500 is remapped to a soft #F87171 in tailwind.config (2.8:1 on white);
+   text uses the error ink instead (5.1:1) */
+html:not(.dark) body.cw-ui .view-section .text-red-500 {
+    color: #C2413A !important;
+}
