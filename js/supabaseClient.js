@@ -54,44 +54,70 @@ function cwFileStorage(baseUrl, getToken) {
     };
 }
 
-/* live updates without Supabase Realtime: each listener asks the Neon Data API for what changed.
-   Open chat room every 3 s, chat list / members 15 s, notifications 20 s, other tables 30 s; nothing while the tab is hidden.
+/* live updates: each listener asks the Neon Data API for what changed (Neon is where the data lives).
+   The "doorbell" (cwLiveBell, below) tells every open copy of the app in the team the moment something is saved,
+   so the check runs right away instead of waiting. The timed checks stay as a safety net, slower while the doorbell works.
    The callbacks get the same { new: row } payloads as Supabase's postgres_changes. */
 function cwPollingChannels(getData) {
-    const INTERVAL = { chat_messages: 3000, chat_channel_members: 15000, chat_channels: 15000, notifications: 20000 };
+    /* [doorbell connected, doorbell down] in ms */
+    const INTERVAL = { chat_messages: [15000, 3000], chat_channel_members: [30000, 15000], chat_channels: [30000, 15000], notifications: [30000, 20000] };
+    const OTHER = [60000, 30000];
     const TIME_COL = { chat_messages: 'created_at', notifications: 'created_at', chat_channel_members: 'joined_at', company_members: 'joined_at', mail_messages: 'created_at', team_requests: 'created_at' };
     /* column that moves when a row changes, for the "any change" check (tables without one: row count only) */
     const CHANGE_COL = { profiles: 'updated_at', projects: 'updated_at', tasks: 'updated_at', companies: 'updated_at', company_members: 'joined_at', project_members: 'joined_at', notifications: 'created_at', chat_messages: 'created_at', chat_channel_members: 'joined_at', task_sections: null, task_assignees: null };
+    /* tables worth checking even while the tab is hidden, so the unread badge and the tab title stay right */
+    const WHILE_HIDDEN = { chat_messages: 1, notifications: 1, chat_channel_members: 1 };
+    /* a row saved a moment before another can become visible after it (created_at is the start of its transaction):
+       look back this far each time and skip the rows already handed over */
+    const OVERLAP_MS = 15000;
     const live = new Set();
+    let bellUp = false;
     const parseFilter = f => {
         const m = /^([\w]+)=eq\.(.+)$/.exec(String(f || ''));
         return m ? { col: m[1], val: m[2] } : null;
     };
     const applyFilter = (q, f) => (f ? q.eq(f.col, f.val) : q);
+    const rowKey = r => (r && r.id != null ? String(r.id) : JSON.stringify(r));
+    const minus = (iso, ms) => { const t = new Date(iso).getTime(); return isNaN(t) ? iso : new Date(t - ms).toISOString(); };
 
     function makeWatcher(listener) {
         const { table, filter, event, cb } = listener;
         const f = parseFilter(filter);
         const tsCol = TIME_COL[table];
-        const every = INTERVAL[table] || 30000;
-        let last = null, fingerprint = null, timer = null, busy = false, ready = false;
+        const every = () => (INTERVAL[table] || OTHER)[bellUp ? 0 : 1];
+        let last = null, fingerprint = null, timer = null, busy = false, again = false, ready = false, stopped = false;
+        const seen = new Map(); // row key -> its time, for rows already handed over inside the look-back window
 
-        /* new rows (INSERT): everything after the newest row seen so far */
+        const remember = (row) => {
+            seen.set(rowKey(row), row[tsCol]);
+            if (seen.size > 400) { // forget rows older than the look-back window
+                const cut = new Date(new Date(last).getTime() - OVERLAP_MS * 2).toISOString();
+                for (const [k, t] of seen) if (!t || t < cut) seen.delete(k);
+            }
+        };
+        /* new rows (INSERT): everything after the newest row seen so far, with a short look-back */
         const pollInserts = async () => {
             const db = getData();
             if (!ready) {
-                const { data } = await applyFilter(db.from(table).select(tsCol), f).order(tsCol, { ascending: false }).limit(1);
+                const { data, error } = await applyFilter(db.from(table).select('*'), f).order(tsCol, { ascending: false }).limit(30);
+                if (error) return; // try again next time
                 last = data && data[0] ? data[0][tsCol] : '1970-01-01T00:00:00Z';
+                (data || []).forEach(remember);
                 ready = true;
                 return;
             }
-            const { data, error } = await applyFilter(db.from(table).select('*'), f).gt(tsCol, last).order(tsCol, { ascending: true }).limit(100);
+            const { data, error } = await applyFilter(db.from(table).select('*'), f).gte(tsCol, minus(last, OVERLAP_MS)).order(tsCol, { ascending: true }).limit(200);
             if (error || !data || !data.length) return;
-            last = data[data.length - 1][tsCol];
-            data.forEach(row => { try { cb({ eventType: 'INSERT', table, new: row, old: null }); } catch (e) { console.warn('[live]', e); } });
+            data.forEach(row => {
+                if (seen.has(rowKey(row))) return;
+                if (row[tsCol] && row[tsCol] > last) last = row[tsCol];
+                remember(row);
+                if (stopped) return;
+                try { cb({ eventType: 'INSERT', table, new: row, old: null }); } catch (e) { console.warn('[live]', e); }
+            });
         };
         /* any change ('*'): a cheap fingerprint (row count + newest timestamp); when it moves, tell the listener */
-        const pollChanges = async () => {
+        const pollChanges = async (forced) => {
             const db = getData();
             const col = table in CHANGE_COL ? CHANGE_COL[table] : null;
             const [cnt, newest] = await Promise.all([
@@ -100,26 +126,41 @@ function cwPollingChannels(getData) {
             ]);
             if (cnt.error) return;
             const fp = `${cnt.count ?? '?'}|${col && newest.data && newest.data[0] ? newest.data[0][col] : ''}`;
-            if (fingerprint !== null && fp !== fingerprint) { try { cb({ eventType: '*', table, new: null, old: null }); } catch (e) { console.warn('[live]', e); } }
+            /* the doorbell said this table changed: an edit to a table without a change column moves no fingerprint, so tell anyway */
+            const moved = fingerprint !== null && (fp !== fingerprint || (forced && !col));
             fingerprint = fp;
+            if (moved && !stopped) { try { cb({ eventType: '*', table, new: null, old: null }); } catch (e) { console.warn('[live]', e); } }
         };
-        const tick = async () => {
-            if (busy || document.hidden) return;
+        /* forced = the doorbell rang for this table */
+        const tick = async (forced) => {
+            if (stopped) return;
+            if (document.hidden && !forced && !WHILE_HIDDEN[table]) return;
+            if (busy) { again = forced ? 'forced' : (again || 'normal'); return; } // run once more when this check ends, so no ring is lost
             busy = true;
-            try { if (event === 'INSERT' && tsCol) await pollInserts(); else await pollChanges(); }
+            try { if (event === 'INSERT' && tsCol) await pollInserts(); else await pollChanges(!!forced); }
             catch (e) { /* network hiccup: try again next time */ }
-            finally { busy = false; }
+            finally {
+                busy = false;
+                if (again && !stopped) { const f2 = again === 'forced'; again = false; tick(f2); }
+            }
+        };
+        const schedule = () => {
+            if (stopped) return;
+            timer = setTimeout(async () => { await tick(false); schedule(); }, every());
         };
         return {
-            start() { tick(); timer = setInterval(tick, every); },
-            stop() { if (timer) clearInterval(timer); timer = null; },
-            tick
+            table,
+            start() { stopped = false; tick(false); schedule(); },
+            stop() { stopped = true; if (timer) clearTimeout(timer); timer = null; },
+            tick,
+            poke() { tick(true); }
         };
     }
 
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) live.forEach(ch => ch._watchers.forEach(w => w.tick()));
-    });
+    const all = () => { const out = []; live.forEach(ch => ch._watchers.forEach(w => out.push(w))); return out; };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) all().forEach(w => w.tick(false)); });
+    /* back online after a dropped connection: catch up at once */
+    window.addEventListener('online', () => all().forEach(w => w.tick(true)));
 
     return {
         channel(name) {
@@ -149,7 +190,114 @@ function cwPollingChannels(getData) {
         },
         removeChannel(ch) { if (ch && ch.unsubscribe) ch.unsubscribe(); return Promise.resolve('ok'); },
         removeAllChannels() { [...live].forEach(ch => ch.unsubscribe()); return Promise.resolve([]); },
-        getChannels() { return [...live]; }
+        getChannels() { return [...live]; },
+        /* check these tables now ('*' = every table being watched) */
+        poke(tables) {
+            const want = tables === '*' ? null : new Set([].concat(tables || []));
+            all().forEach(w => { if (!want || want.has(w.table)) w.poke(); });
+        },
+        setBellUp(up) { bellUp = !!up; }
+    };
+}
+
+/* the doorbell: Supabase Realtime (broadcast + presence) on one channel per team.
+   It carries no data, only "table X just changed" / "someone is typing in room Y" / who has the app open.
+   Each app that hears it checks Neon right away, through the usual access rules, so nothing private travels on it. */
+function cwLiveBell(authClient, live) {
+    /* RPC functions that only read, or only touch the caller's own rows: no need to wake the team */
+    const QUIET_RPC = { chat_read_status: 1, cw_rbac_overview: 1, cw_my_access: 1, project_budget_status: 1, trial_balance: 1, income_statement: 1,
+        balance_sheet: 1, company_plan_usage: 1, find_team_by_code: 1, my_notif_seen_at: 1, ensure_my_profile: 1, generate_my_reminders: 1,
+        save_push_subscription: 1, delete_push_subscription: 1, mark_notifications_seen: 1, mark_mail_read: 1 };
+    let ch = null, teamId = null, myId = null, up = false, wasUp = false;
+    const pending = new Set();
+    let flushTimer = null;
+    const listeners = { ring: new Set(), presence: new Set(), typing: new Set(), status: new Set() };
+    let online = new Set();
+    const emit = (kind, arg) => listeners[kind].forEach(fn => { try { fn(arg); } catch (e) { console.warn('[bell]', e); } });
+
+    const setUp = (v) => {
+        up = !!v;
+        live.setBellUp(up);
+        emit('status', up);
+    };
+    /* what one ring means on this side: check the tables it names (and my notifications, which the database fills in) */
+    const onRing = (msg) => {
+        const p = msg && msg.payload;
+        if (!p || !Array.isArray(p.tb) || (p.by && p.by === myId)) return;
+        const tables = new Set(['notifications']);
+        let everything = false;
+        p.tb.forEach(t => {
+            if (typeof t !== 'string') return;
+            if (t.startsWith('rpc:')) { if (t !== 'rpc:mark_chat_read') everything = true; }
+            else tables.add(t);
+        });
+        live.poke(everything ? '*' : [...tables]);
+        emit('ring', { tables: p.tb, by: p.by || null });
+    };
+
+    function join(newTeamId, newMyId) {
+        if (!newTeamId || !newMyId) return;
+        if (ch && teamId === newTeamId && myId === newMyId) return;
+        leave();
+        teamId = newTeamId; myId = newMyId;
+        ch = authClient.channel(`cw-team:${teamId}`, { config: { broadcast: { self: false, ack: false }, presence: { key: myId } } });
+        const mine = ch;
+        ch.on('broadcast', { event: 'ring' }, onRing);
+        ch.on('broadcast', { event: 'typing' }, (msg) => {
+            const p = msg && msg.payload;
+            if (p && p.room && p.by && p.by !== myId) emit('typing', { room: p.room, by: p.by });
+        });
+        ch.on('presence', { event: 'sync' }, () => {
+            if (mine !== ch) return;
+            const state = mine.presenceState() || {};
+            online = new Set(Object.keys(state));
+            emit('presence', online);
+        });
+        ch.subscribe(async (status) => {
+            if (mine !== ch) return; // an old channel closing after a team switch
+            if (status === 'SUBSCRIBED') {
+                setUp(true);
+                try { await mine.track({ at: new Date().toISOString() }); } catch (e) { }
+                /* (re)connected: whatever happened while the doorbell was down, check it now */
+                if (wasUp) live.poke('*');
+                wasUp = true;
+            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                setUp(false); // timed checks speed up again; supabase-js keeps trying to reconnect
+            }
+        });
+    }
+    function leave() {
+        if (ch) { try { authClient.removeChannel(ch); } catch (e) { } }
+        ch = null; teamId = null; online = new Set(); setUp(false); wasUp = false;
+    }
+    /* tell the team that these tables changed. Rings within 250 ms go out together. */
+    function ring(table) {
+        if (!table) return;
+        if (table.startsWith('rpc:') && QUIET_RPC[table.slice(4)]) return;
+        pending.add(table);
+        if (flushTimer) return;
+        flushTimer = setTimeout(() => {
+            flushTimer = null;
+            const tb = [...pending]; pending.clear();
+            if (ch && up) ch.send({ type: 'broadcast', event: 'ring', payload: { tb, by: myId } }).catch(() => { });
+        }, 250);
+    }
+    let lastTyping = 0;
+    function typing(roomId) {
+        const now = Date.now();
+        if (!ch || !up || !roomId || now - lastTyping < 2500) return;
+        lastTyping = now;
+        ch.send({ type: 'broadcast', event: 'typing', payload: { room: roomId, by: myId } }).catch(() => { });
+    }
+    /* after the browser wakes from sleep the socket can be stale: rejoin if it is not up */
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && teamId && !up) { const t = teamId, m = myId; leave(); join(t, m); }
+    });
+    return {
+        join, leave, ring, typing,
+        isUp: () => up,
+        online: () => new Set(online),
+        on(kind, fn) { if (listeners[kind]) listeners[kind].add(fn); return () => listeners[kind].delete(fn); }
     };
 }
 
@@ -182,7 +330,15 @@ class ConWorkSupabaseService {
                     const h = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
                     const a = h.get('Authorization') || '';
                     if (a && String(a).replace(/^Bearer\s+/i, '').split('.').length !== 3) h.delete('Authorization');
-                    return fetch(input, Object.assign({}, init, { headers: h }));
+                    const method = String(init.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+                    return fetch(input, Object.assign({}, init, { headers: h })).then(res => {
+                        /* a saved change: ring the team's doorbell so everyone sees it now */
+                        if (res.ok && method !== 'GET' && method !== 'HEAD' && this.bell) {
+                            const m = /\/rest\/v1\/(rpc\/)?([\w]+)/.exec(String(input instanceof Request ? input.url : input));
+                            if (m) this.bell.ring(m[1] ? `rpc:${m[2]}` : m[2]);
+                        }
+                        return res;
+                    });
                 };
                 const dataClient = neonUrl ? supabase.createClient(neonUrl, anonKey, {
                     accessToken: async () => { const t = await token(); if (t) await this._ensureProfile(t); return t; },
@@ -190,6 +346,8 @@ class ConWorkSupabaseService {
                 }) : authClient;
                 this.dataClient = dataClient;
                 const live = cwPollingChannels(() => dataClient);
+                this.live = live;
+                this.bell = cwLiveBell(authClient, live);
                 /* 3) one object for the whole app */
                 this.client = {
                     auth: authClient.auth,
@@ -278,6 +436,7 @@ class ConWorkSupabaseService {
 
     async signOut() {
         if (!this.isAvailable()) return null;
+        this.leaveLiveTeam();
         const { error } = await this.client.auth.signOut();
         if (error) throw error;
     }
@@ -811,7 +970,10 @@ class ConWorkSupabaseService {
         const clientId = (options && options.clientId) || null;
         const file = options && options.file; // { path, name, size, type, messageType } for a file kept in Storage
 
-        const user = await this.getCurrentUser();
+        /* who I am from the saved session (no network call, so sending does not wait or fail on it) */
+        let user = null;
+        try { const { data: sess } = await this.client.auth.getSession(); user = sess && sess.session ? sess.session.user : null; } catch (e) { }
+        if (!user) user = await this.getCurrentUser();
         const row = { channel_id: channelId, sender_id: user ? user.id : null, content: content };
         if (file) Object.assign(row, { file_url: file.path, file_name: file.name, file_size: file.size, file_type: file.type, message_type: file.messageType });
         const { data, error } = await this.client
@@ -975,6 +1137,20 @@ class ConWorkSupabaseService {
         this.activeChannels[channelId] = channel;
         return channel;
     }
+
+    /* ===== live doorbell (see cwLiveBell): join the team's channel once the team is known ===== */
+    async joinLiveTeam(companyId) {
+        if (!this.isAvailable() || !this.bell || !/^[0-9a-f-]{36}$/i.test(String(companyId || ''))) return;
+        const { data: sess } = await this.client.auth.getSession();
+        const myId = sess && sess.session ? sess.session.user.id : null;
+        if (myId) this.bell.join(String(companyId), String(myId));
+    }
+    leaveLiveTeam() { if (this.bell) this.bell.leave(); }
+    /* "I am typing in this room" (sent at most every 2.5 s) */
+    sendTyping(roomId) { if (this.bell && /^[0-9a-f-]{36}$/i.test(String(roomId || ''))) this.bell.typing(String(roomId)); }
+    onLive(kind, fn) { return this.bell ? this.bell.on(kind, fn) : () => { }; }
+    onlineUserIds() { return this.bell ? this.bell.online() : new Set(); }
+    liveConnected() { return !!(this.bell && this.bell.isUp()); }
 
     // ==========================================
     // 5. CALENDAR EVENTS

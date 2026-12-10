@@ -2,7 +2,7 @@
    - makes the app installable and lets it open without internet (the last copy it saw, or offline.html)
    - shows system notifications and opens the right page when one is tapped
    - push: ready for Web Push (a server sends {title, body, url, tag, notif}) */
-const VERSION = 'cw-2026-11-18-1';
+const VERSION = 'cw-2026-12-10-1';
 const SHELL = 'cw-shell-' + VERSION;
 const RUNTIME = 'cw-runtime-' + VERSION;
 const PRECACHE = [

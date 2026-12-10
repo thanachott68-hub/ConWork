@@ -885,14 +885,14 @@ const App = {
                                 .channel(`company_realtime_${activeCompanyId}`)
                                 .on('postgres_changes', { event: '*', schema: 'public', table: 'company_members' }, () => {
                                     console.log('⚡ Realtime Update: company_members changed');
-                                    this._loadData().then(() => {
+                                    this._liveReload().then(() => {
                                         if (typeof this.renderTeam === 'function') this.renderTeam();
                                         if (typeof this.renderProjects === 'function') this.renderProjects();
                                     });
                                 })
                                 .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
                                     console.log('⚡ Realtime Update: profiles changed');
-                                    this._loadData().then(() => {
+                                    this._liveReload().then(() => {
                                         if (typeof this.renderTeam === 'function') this.renderTeam();
                                         if (typeof this.updateProfile === 'function') this.updateProfile();
                                         if (typeof this.renderChatList === 'function') this.renderChatList();
@@ -900,34 +900,34 @@ const App = {
                                 })
                                 .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, () => {
                                     console.log('⚡ Realtime Update: projects changed');
-                                    this._loadData().then(() => {
+                                    this._liveReload().then(() => {
                                         if (typeof this.renderProjects === 'function') this.renderProjects();
                                     });
                                 })
                                 .on('postgres_changes', { event: '*', schema: 'public', table: 'project_members' }, () => {
                                     console.log('⚡ Realtime Update: project_members changed');
-                                    this._loadData().then(() => {
+                                    this._liveReload().then(() => {
                                         if (typeof this.renderProjects === 'function') this.renderProjects();
                                         if (typeof this.renderTasks === 'function') this.renderTasks();
                                     });
                                 })
                                 .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, () => {
                                     console.log('⚡ Realtime Update: tasks changed');
-                                    this._loadData().then(() => {
+                                    this._liveReload().then(() => {
                                         if (typeof this.renderTasks === 'function') this.renderTasks();
                                         if (typeof this.renderProjects === 'function') this.renderProjects();
                                     });
                                 })
                                 .on('postgres_changes', { event: '*', schema: 'public', table: 'task_sections' }, () => {
                                     console.log('⚡ Realtime Update: task_sections changed');
-                                    this._loadData().then(() => {
+                                    this._liveReload().then(() => {
                                         if (typeof this.renderTasks === 'function') this.renderTasks();
                                         if (typeof this.renderProjects === 'function') this.renderProjects();
                                     });
                                 })
                                 .on('postgres_changes', { event: '*', schema: 'public', table: 'task_assignees' }, () => {
                                     console.log('⚡ Realtime Update: task_assignees changed');
-                                    this._loadData().then(() => {
+                                    this._liveReload().then(() => {
                                         if (typeof this.renderTasks === 'function') this.renderTasks();
                                         if (typeof this.renderProjects === 'function') this.renderProjects();
                                     });
@@ -937,6 +937,11 @@ const App = {
                                     this.fetchNotificationsFromSupabase();
                                 })
                                 .subscribe();
+                        }
+                        /* the team's doorbell: changes, typing and who is online reach everyone at once */
+                        if (activeCompanyId) {
+                            this._initLiveUi();
+                            window.conworkSupabase.joinLiveTeam(activeCompanyId);
                         }
 
                         // --- FETCH PROJECTS (mockProjects) ---
@@ -8726,6 +8731,7 @@ const App = {
 
             localStorage.setItem(App._teamKey('conwork_chats'), JSON.stringify(mockChats));
             this.initGlobalChatRealtime();
+            this._applyPresence();
         } catch (err) {
             console.warn('loadUserChats error:', err);
         }
@@ -8792,6 +8798,97 @@ const App = {
         const t = when ? new Date(when).getTime() : Date.now();
         if (!isNaN(t) && t > (chat.lastAt || 0)) chat.lastAt = t;
         try { localStorage.setItem(App._teamKey('conwork_chats'), JSON.stringify(mockChats)); } catch (e) { }
+    },
+
+    /* ---------- live web: the team's doorbell (js/supabaseClient.js cwLiveBell) ---------- */
+    /* several changes in a row reload the data once */
+    _liveReload() {
+        if (this._liveReloadP) return this._liveReloadP;
+        this._liveReloadP = new Promise(r => setTimeout(r, 400))
+            .then(() => this._loadData())
+            .finally(() => { this._liveReloadP = null; });
+        return this._liveReloadP;
+    },
+
+    _initLiveUi() {
+        if (this._liveUiReady || !window.conworkSupabase || typeof window.conworkSupabase.onLive !== 'function') return;
+        this._liveUiReady = true;
+        const sb = window.conworkSupabase;
+        /* who has ConWork open right now */
+        sb.onLive('presence', () => this._applyPresence());
+        /* someone is typing in a room */
+        sb.onLive('typing', ({ room, by }) => {
+            const chat = mockChats.find(c => c.supabaseChannelId === room);
+            if (!chat) return;
+            this._typing = this._typing || {};
+            const key = room;
+            clearTimeout((this._typing[key] || {}).timer);
+            this._typing[key] = { by, timer: setTimeout(() => { delete this._typing[key]; this._renderChatHeaderStatus(); }, 4000) };
+            this._renderChatHeaderStatus();
+        });
+        /* someone read my messages: refresh "อ่านแล้ว" in the open chat */
+        sb.onLive('ring', ({ tables }) => {
+            if (!Array.isArray(tables) || !tables.includes('rpc:mark_chat_read')) return;
+            const chat = mockChats.find(c => c.id === this.state.currentChat);
+            if (chat && this.state.currentView === 'messages') this._refreshChatReads(chat);
+        });
+        /* tell the room I am typing */
+        document.addEventListener('input', (e) => {
+            if (!e.target || e.target.id !== 'chat-input' || !e.target.value) return;
+            const chat = mockChats.find(c => c.id === this.state.currentChat);
+            if (chat && chat.id !== 'note' && chat.supabaseChannelId) sb.sendTyping(chat.supabaseChannelId);
+        });
+    },
+
+    /* a 1:1 chat is "online" while that person has ConWork open */
+    _applyPresence() {
+        const sb = window.conworkSupabase;
+        if (!sb || typeof sb.onlineUserIds !== 'function') return;
+        const online = sb.onlineUserIds();
+        let changed = false;
+        mockChats.forEach(c => {
+            if (!c.userId || c.id === 'note') return;
+            const st = online.has(String(c.userId)) ? 'online' : 'offline';
+            if (c.status !== st) { c.status = st; changed = true; }
+        });
+        if (!changed) return;
+        if (this.state.currentView === 'messages' && typeof this.renderChatList === 'function') this.renderChatList();
+        this._renderChatHeaderStatus();
+    },
+
+    /* the line under the chat name: typing… / online / offline */
+    _renderChatHeaderStatus() {
+        const statusEl = document.getElementById('chat-header-status');
+        const chat = mockChats.find(c => c.id === this.state.currentChat);
+        if (!statusEl || !chat) return;
+        const typing = chat.supabaseChannelId && this._typing && this._typing[chat.supabaseChannelId];
+        const isEn = typeof i18nIsEnglish === 'function' && i18nIsEnglish();
+        if (typing) {
+            const who = chat.type === 'group' ? (mockUsers.find(u => String(u.id) === String(typing.by))?.name || '') : '';
+            statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-blue-500 rounded-full mr-1.5 animate-pulse"></span> ${this._esc(who ? who + ' ' : '')}${isEn ? 'is typing…' : 'กำลังพิมพ์…'}`;
+            statusEl.className = 'text-xs text-blue-500 flex items-center';
+        } else if (chat.status === 'online') {
+            statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span> ออนไลน์`;
+            statusEl.className = 'text-xs text-green-500 flex items-center';
+        } else {
+            statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-gray-400 rounded-full mr-1.5"></span> ออฟไลน์`;
+            statusEl.className = 'text-xs text-gray-400 flex items-center';
+        }
+    },
+
+    /* send again a text message that failed (tap "ส่งไม่สำเร็จ") */
+    async retryChatMessage(msgId) {
+        const local = mockMessages.find(m => m.id === msgId);
+        if (!local || !local.failed || local.filePath || !local.text) return;
+        const chat = mockChats.find(c => c.id === local.chatId);
+        if (!chat) return;
+        delete local.failed;
+        local.pending = true;
+        const err = document.getElementById('chat-send-error');
+        if (err) err.classList.add('hidden');
+        this.renderMessages();
+        await this._deliverChatMessage(chat, local.text, local.id);
+        this.renderMessages();
     },
 
     initGlobalChatRealtime() {
@@ -9106,6 +9203,9 @@ const App = {
 
     async switchChat(chatId) {
         if (!chatId) return;
+        /* opening another chat while this one still loads: the older load stops when it notices */
+        const openGen = this._chatOpenGen = (this._chatOpenGen || 0) + 1;
+        const stale = () => openGen !== this._chatOpenGen;
         const chat = this.getOrCreateChat(chatId);
         this.state.currentChat = chat.id;
         document.getElementById('view-messages')?.classList.add('chat-open');
@@ -9149,6 +9249,7 @@ const App = {
                 if (realChannelId) chat.supabaseChannelId = realChannelId;
             }
 
+            if (stale()) return;
             const targetChanId = chat.supabaseChannelId || chat.id;
 
             let messages = null;
@@ -9157,12 +9258,20 @@ const App = {
             } catch (e) {
                 console.warn('Could not load messages for this chat:', e && e.message);
             }
+            if (stale()) return;
             if (messages && Array.isArray(messages)) {
-                // Clear existing messages for this chat
+                /* replace this chat's messages with the loaded ones, but keep any that arrived live while loading
+                   (newer than the last loaded one) and my own still being sent */
+                const loadedIds = new Set(messages.map(m => String(m.id)));
+                const lastLoaded = messages.length ? new Date(messages[messages.length - 1].created_at).getTime() : 0;
+                const keep = m => m.pending || m.failed || (/^[0-9a-f-]{36}$/i.test(String(m.id)) && !loadedIds.has(String(m.id))
+                    && m.createdAt && new Date(m.createdAt).getTime() > lastLoaded);
+                const kept = [];
                 let i = mockMessages.length;
                 while (i--) {
                     if (mockMessages[i].chatId === chat.id || mockMessages[i].chatId === targetChanId) {
-                        mockMessages.splice(i, 1);
+                        const [m] = mockMessages.splice(i, 1);
+                        if (keep(m)) kept.unshift(m);
                     }
                 }
                 messages.forEach(msg => {
@@ -9180,6 +9289,7 @@ const App = {
 
                     mockMessages.push(this._msgFromRow(msg, chat.id, msgType, timeStr));
                 });
+                kept.forEach(m => mockMessages.push(m));
                 this.renderMessages();
             }
             // I have read this chat; and who has read my messages ("อ่านแล้ว")
@@ -9240,6 +9350,9 @@ const App = {
 
     updateUnreadBadge() {
         const totalUnread = mockChats.reduce((sum, chat) => sum + (chat.unreadCount || 0), 0);
+        /* the browser tab shows the unread count too, so a message is noticed from another tab */
+        if (this._baseTitle === undefined) this._baseTitle = document.title.replace(/^\(\d+\+?\)\s*/, '');
+        document.title = totalUnread > 0 ? `(${totalUnread > 99 ? '99+' : totalUnread}) ${this._baseTitle}` : this._baseTitle;
         const badge = document.getElementById('sidebar-msg-badge');
         if (badge) {
             if (totalUnread > 0) {
@@ -9496,16 +9609,7 @@ const App = {
             }
         }
 
-        const statusEl = document.getElementById('chat-header-status');
-        if (statusEl) {
-            if (currentChat.status === 'online') {
-                statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span> ออนไลน์`;
-                statusEl.className = 'text-xs text-green-500 flex items-center';
-            } else {
-                statusEl.innerHTML = `<span class="w-1.5 h-1.5 bg-gray-400 rounded-full mr-1.5"></span> ออฟไลน์`;
-                statusEl.className = 'text-xs text-gray-400 flex items-center';
-            }
-        }
+        this._renderChatHeaderStatus();
 
         const myId = this.state.currentUser?.id;
         const msgs = mockMessages.filter(m => m.chatId === this.state.currentChat && (this.state.currentChat !== 'note' || String(m.senderId) === String(myId)));
@@ -9690,7 +9794,9 @@ const App = {
             }
 
             const editedHtmlMe = (m.isEdited ? `<span class="text-[10px] text-gray-400 mt-1">(แก้ไขแล้ว)</span>` : '')
-                + (m.failed ? `<span class="text-[10px] text-red-500 mt-1"><i class="fa-solid fa-circle-exclamation"></i> ส่งไม่สำเร็จ</span>` : '');
+                + (m.failed ? (m.filePath || !m.text
+                    ? `<span class="text-[10px] text-red-500 mt-1"><i class="fa-solid fa-circle-exclamation"></i> ส่งไม่สำเร็จ</span>`
+                    : `<button type="button" onclick="App.retryChatMessage('${this._esc(String(m.id))}')" class="text-[10px] text-red-500 mt-1 hover:underline"><i class="fa-solid fa-rotate-right"></i> ส่งไม่สำเร็จ · แตะเพื่อส่งอีกครั้ง</button>`) : '');
             if (isMe) {
                 return `
                     ${timeDividerHtml}
