@@ -742,3 +742,104 @@ body.cw-ui #cal-filter-panel {
     border-color: var(--cw-line) !important;
     box-shadow: 0 12px 32px rgba(16, 24, 40, .12) !important;
 }
+
+/* ============================================================
+   Shared form fields inside views: white, hairline, 12px corners
+   ============================================================ */
+body.cw-ui .view-section input.bg-gray-50,
+body.cw-ui .view-section select.bg-gray-50,
+body.cw-ui .view-section textarea.bg-gray-50 {
+    background-color: var(--cw-card) !important;
+    border-color: var(--cw-line) !important;
+    border-radius: 12px !important;
+}
+
+/* ============================================================
+   Time & Leave (#view-attendance)
+   ============================================================ */
+/* the three kind tiles are tiles, not pills */
+body.cw-ui #view-attendance .at-kind {
+    border-radius: 16px !important;
+    border-color: var(--cw-line) !important;
+    box-shadow: none !important;
+    min-height: 76px;
+}
+
+body.cw-ui #view-attendance .at-kind.bg-blue-600 {
+    box-shadow: 0 8px 18px -8px rgba(59, 111, 219, .45) !important;
+}
+
+body.cw-ui #view-attendance .peer + label,
+body.cw-ui #view-attendance label.block.text-center.rounded-lg {
+    border-radius: 999px !important;
+}
+
+body.cw-ui #view-attendance .rounded-xl.border.bg-gray-50\/60 {
+    background: var(--cw-panel) !important;
+    border-color: var(--cw-line) !important;
+    border-radius: 16px !important;
+}
+
+/* ============================================================
+   Team (#view-team) — neutral stat icons, like the dashboard
+   ============================================================ */
+body.cw-ui #view-team .w-10.h-10.rounded-full[class*="bg-"][class*="-50"] {
+    background: #F2F4F7 !important;
+    color: var(--cw-ink) !important;
+    border-radius: 12px !important;
+}
+
+html.dark body.cw-ui #view-team .w-10.h-10.rounded-full[class*="bg-"][class*="-50"] {
+    background: rgba(255, 255, 255, .06) !important;
+}
+
+/* ============================================================
+   Reports (#view-work-report)
+   ============================================================ */
+/* report header: deep-ink card like the dashboard hero (no gradient) */
+body.cw-ui #view-work-report .bg-gradient-to-r.from-blue-600 {
+    background: #141A24 !important;
+    border-radius: var(--cw-radius) !important;
+    padding: 28px 32px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 48px -24px rgba(20, 26, 36, .45) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+body.cw-ui #view-work-report .bg-gradient-to-r.from-blue-600::after {
+    content: "";
+    position: absolute;
+    right: -70px;
+    top: -90px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .08);
+    pointer-events: none;
+}
+
+html.dark body.cw-ui #view-work-report .bg-gradient-to-r.from-blue-600 {
+    background: #1E2836 !important;
+    border: 1px solid rgba(255, 255, 255, .08);
+}
+
+/* KPI numbers: one ink colour, light weight; meaning stays in the caption */
+body.cw-ui #view-work-report .text-2xl.font-bold.tabular-nums {
+    color: var(--cw-ink) !important;
+    font-weight: 300 !important;
+    font-size: 30px !important;
+    letter-spacing: -0.03em;
+}
+
+body.cw-ui #view-work-report .rounded-2xl.bg-white,
+body.cw-ui #view-work-report .bg-white.rounded-2xl {
+    border-color: var(--cw-line) !important;
+    border-radius: var(--cw-card-radius) !important;
+    box-shadow: var(--cw-shadow-card) !important;
+}
+
+/* Excel / PDF / Share buttons as pills */
+body.cw-ui #view-work-report button.rounded-lg,
+body.cw-ui #view-work-report button.rounded-xl {
+    border-radius: 999px !important;
+}
