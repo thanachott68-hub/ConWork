@@ -1,0 +1,232 @@
+/* ============================================================
+   ConWork UI — layered workspace theme (ux/ui-design)
+   Loaded LAST and only by app.html. Every rule is scoped to
+   body[data-page="app"] so index.html and the other pages that
+   share skylearn.css are not affected.
+   Presentation only: no IDs, classes used by JS, or markup change.
+   ============================================================ */
+
+body[data-page="app"] {
+    --cw-blue: #4F82EE;          /* brand: focus ring, accents */
+    --cw-blue-act: #3B6FDB;      /* button fill, white text 4.7:1 */
+    --cw-blue-ink: #2F5BB8;      /* links, active label 6:1 */
+    --cw-blue-soft: #DCE7FC;     /* active menu pill */
+    --cw-green: #5CB893;
+    --cw-pink: #E98BA3;
+    --cw-ink: #1C2430;
+    --cw-muted: #64748B;
+    --cw-line: rgba(16, 24, 40, .07);
+    --cw-outer: #ECEEF2;         /* behind the floating panels */
+    --cw-panel: #F6F7F9;         /* content panel */
+    --cw-card: #FFFFFF;
+    --cw-radius: 24px;
+    --cw-card-radius: 20px;
+    --cw-shadow-card: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(16, 24, 40, .04), 0 18px 36px -18px rgba(16, 24, 40, .16);
+    --cw-shadow-panel: 0 1px 2px rgba(16, 24, 40, .04), 0 12px 40px rgba(16, 24, 40, .07);
+
+    --font-body: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif;
+    --font-display: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif;
+
+    font-family: var(--font-body) !important;
+    letter-spacing: 0 !important;
+    background-color: var(--cw-outer) !important;
+}
+
+html.dark body[data-page="app"] {
+    --cw-blue-soft: rgba(122, 162, 245, .22);
+    --cw-blue-ink: #C9D9FB;
+    --cw-ink: #E7EBF1;
+    --cw-muted: #A3AEBF;
+    --cw-line: rgba(255, 255, 255, .08);
+    --cw-outer: #0E1116;
+    --cw-panel: #151A21;
+    --cw-card: #1D232C;
+    --cw-shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 28px rgba(0, 0, 0, .28);
+    --cw-shadow-panel: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 40px rgba(0, 0, 0, .35);
+}
+
+/* Headings use the same family (Inter + IBM Plex Sans Thai) as body text */
+body[data-page="app"] h1,
+body[data-page="app"] h2,
+body[data-page="app"] h3,
+body[data-page="app"] .font-display {
+    font-family: var(--font-display) !important;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Shell: floating sidebar + floating content panel (desktop/laptop) ---------- */
+@media (min-width: 1024px) {
+    body[data-page="app"] #app-screen {
+        background: var(--cw-outer);
+        padding: 12px;
+        gap: 12px;
+    }
+
+    body[data-page="app"] #app-sidebar {
+        background: var(--cw-card) !important;
+        border: 1px solid var(--cw-line) !important;
+        border-radius: var(--cw-radius);
+        box-shadow: var(--cw-shadow-card) !important;
+        overflow: hidden;
+    }
+
+    body[data-page="app"] #app-screen > main {
+        background: var(--cw-panel) !important;
+        border-radius: var(--cw-radius);
+        box-shadow: var(--cw-shadow-panel);
+        overflow: hidden;
+    }
+}
+
+/* ---------- Sidebar ---------- */
+body[data-page="app"] #app-sidebar {
+    background-color: var(--cw-card) !important;
+}
+
+body[data-page="app"] #sidebar-logo-btn {
+    border-bottom: 0 !important;
+    height: 72px;
+}
+
+body[data-page="app"] #app-sidebar h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--cw-ink) !important;
+}
+
+body[data-page="app"] #app-sidebar nav {
+    padding-top: 8px;
+}
+
+body[data-page="app"] #app-sidebar .nav-item,
+body[data-page="app"] #app-sidebar .subnav-item {
+    border-radius: 12px !important;
+    min-height: 44px;
+    font-weight: 500;
+    color: #4A5363 !important;
+    box-shadow: none !important;
+}
+
+html.dark body[data-page="app"] #app-sidebar .nav-item,
+html.dark body[data-page="app"] #app-sidebar .subnav-item {
+    color: rgba(255, 255, 255, .68) !important;
+}
+
+body[data-page="app"] #app-sidebar .nav-item i,
+body[data-page="app"] #app-sidebar .subnav-item i {
+    color: currentColor !important;
+    opacity: .85;
+}
+
+body[data-page="app"] #app-sidebar .nav-item:hover,
+body[data-page="app"] #app-sidebar .subnav-item:hover {
+    background-color: var(--cw-panel) !important;
+    color: var(--cw-ink) !important;
+}
+
+/* Active page: soft blue pill that starts at the sidebar edge (rounded right end).
+   JS marks the active link with .bg-blue-600 — we only restyle it. */
+body[data-page="app"] #app-sidebar .nav-item.bg-blue-600,
+body[data-page="app"] #app-sidebar .subnav-item.bg-blue-600 {
+    background-color: var(--cw-blue-soft) !important;
+    color: var(--cw-blue-ink) !important;
+    font-weight: 600;
+    box-shadow: none !important;
+}
+
+body[data-page="app"] #app-sidebar .nav-item.bg-blue-600 i,
+body[data-page="app"] #app-sidebar .subnav-item.bg-blue-600 i {
+    color: var(--cw-blue-ink) !important;
+    opacity: 1;
+}
+
+body[data-page="app"] #app-sidebar.w-64 .nav-item.bg-blue-600 {
+    margin-left: -16px;
+    padding-left: 32px;
+    border-radius: 0 999px 999px 0 !important;
+    min-height: 48px;
+}
+
+body[data-page="app"] #sidebar-profile-section {
+    background-color: transparent !important;
+    border-top: 1px solid var(--cw-line) !important;
+}
+
+body[data-page="app"] #sidebar-profile-section:hover {
+    background-color: var(--cw-panel) !important;
+}
+
+/* ---------- Top header (sits inside the panel) ---------- */
+body[data-page="app"] main > header {
+    background-color: transparent !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: 1px solid var(--cw-line) !important;
+    box-shadow: none !important;
+    height: 72px;
+}
+
+body[data-page="app"] #main-header-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--cw-ink) !important;
+}
+
+body[data-page="app"] #header-switch-team {
+    border-radius: 999px;
+    border-color: var(--cw-line);
+    background: var(--cw-card);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+}
+
+/* ---------- Cards inside views: hairline + layered soft shadow ---------- */
+body[data-page="app"] .view-section .bg-white.border,
+body[data-page="app"] .view-section .bg-white.rounded-2xl,
+body[data-page="app"] .view-section .bg-white.rounded-xl.shadow-sm {
+    background-color: var(--cw-card) !important;
+    border-color: var(--cw-line) !important;
+    box-shadow: var(--cw-shadow-card) !important;
+}
+
+body[data-page="app"] .view-section .bg-white.rounded-2xl,
+body[data-page="app"] .view-section .bg-white.rounded-xl.border {
+    border-radius: var(--cw-card-radius) !important;
+}
+
+/* ---------- Buttons ---------- */
+body[data-page="app"] .bg-blue-600:not(.nav-item):not(.subnav-item) {
+    background-color: var(--cw-blue-act) !important;
+}
+
+body[data-page="app"] button.bg-blue-600,
+body[data-page="app"] a.bg-blue-600:not(.nav-item):not(.subnav-item) {
+    border-radius: 999px;
+    font-weight: 600;
+    box-shadow: 0 6px 16px rgba(59, 111, 219, .28);
+}
+
+body[data-page="app"] button.bg-blue-600:hover,
+body[data-page="app"] a.bg-blue-600:not(.nav-item):not(.subnav-item):hover {
+    background-color: var(--cw-blue-ink) !important;
+}
+
+/* ---------- Focus ---------- */
+body[data-page="app"] :focus-visible {
+    outline: 2px solid var(--cw-blue) !important;
+    outline-offset: 2px;
+}
+
+/* ---------- Big numbers: light weight for a refined look (Latin digits only; Thai stays regular) ---------- */
+body[data-page="app"] .text-3xl.font-bold,
+body[data-page="app"] .text-4xl.font-bold {
+    font-weight: 300 !important;
+    letter-spacing: -0.03em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body[data-page="app"] * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
