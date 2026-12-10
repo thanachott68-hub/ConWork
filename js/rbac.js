@@ -109,6 +109,15 @@
         paint();
     }
 
+    /* the Role / แผนก boxes on the left can be folded away so the permission table gets the full width (remembered in this browser) */
+    const SIDE_KEY = 'cw_rbac_side_hidden';
+    const sideHidden = () => { try { return localStorage.getItem(SIDE_KEY) === '1'; } catch (e) { return false; } };
+    function applySide() {
+        const list = document.getElementById('position-list-container');
+        const side = list && list.closest('[class*="xl:w-80"]');
+        if (side) side.style.display = sideHidden() ? 'none' : '';
+    }
+
     /* the ตำแหน่ง box on the left becomes the Role box: Admin / Member, fixed, with how many people have each */
     function paintRoles() {
         const list = document.getElementById('position-list-container'); if (!list || !R.data) return;
@@ -155,7 +164,7 @@
             box.innerHTML = `<div class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg p-3">โหลดไม่สำเร็จ: ${esc(R.error)}</div><div>${btn('data-rb="reload"', 'ลองอีกครั้ง')}</div>`;
             return;
         }
-        paintDepartments(); paintRoles();
+        paintDepartments(); paintRoles(); applySide();
         const d = R.data, can = !!d.can_manage, depts = d.departments || [], members = d.members || [];
         const me = String(App.state.currentUser && App.state.currentUser.id);
 
@@ -176,10 +185,10 @@
         const matrix = `<div>
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4 border-b border-gray-100 pb-4">
                 <h3 class="font-bold text-gray-800 text-lg">สิทธิ์การใช้งาน ( Permission )</h3>
-                ${can ? btn('data-rb="audit"', '<i class="fa-solid fa-clock-rotate-left mr-1"></i>ประวัติการเปลี่ยนแปลง') : ''}
+                <div class="flex flex-wrap items-center gap-2">${btn('data-rb="toggle-side"', sideHidden() ? '<i class="fa-solid fa-table-columns mr-1"></i>แสดง Role / แผนก' : '<i class="fa-solid fa-up-right-and-down-left-from-center mr-1"></i>ซ่อน Role / แผนก')}${can ? btn('data-rb="audit"', '<i class="fa-solid fa-clock-rotate-left mr-1"></i>ประวัติการเปลี่ยนแปลง') : ''}</div>
             </div>
             ${can ? '' : '<p class="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 mb-3"><i class="fa-solid fa-lock mr-1"></i>ดูได้อย่างเดียว: เฉพาะ Admin ที่แก้ไขสิทธิ์ได้</p>'}
-            <div class="overflow-x-auto"><table class="min-w-[860px] w-full"><thead><tr class="text-xs text-gray-500"><th class="text-left font-semibold pb-2 pr-3">Role / แผนก</th>${MODULES.map(([, t], i) => `<th class="font-semibold pb-2 px-1">${i + 1}. ${t}</th>`).join('')}</tr></thead>
+            <div class="overflow-x-auto"><table class="w-full"><thead><tr class="text-xs text-gray-500"><th class="text-left font-semibold pb-2 pr-3 whitespace-nowrap">Role / แผนก</th>${MODULES.map(([, t], i) => `<th class="font-semibold pb-2 px-2 whitespace-nowrap">${i + 1}. ${t}</th>`).join('')}</tr></thead>
             <tbody>${lockRow('Admin')}${depts.map(deptRow).join('') || `<tr><td colspan="${MODULES.length + 1}" class="py-5 text-center text-sm text-gray-400 border-t border-gray-100">ยังไม่มีแผนก — เพิ่มแผนกในกล่อง "แผนก" ทางซ้าย</td></tr>`}</tbody></table></div>
             <p class="mt-3 text-xs text-gray-500"><span class="inline-flex align-middle mr-1">${tick(true)}</span> = แก้ไขได้ (สร้าง/แก้/ลบ/ดาวน์โหลด) · ไม่ติ๊ก = ดูอย่างเดียว · Member ทุกคนดูข้อมูลได้ทุกหมวด และแก้งานของตัวเองได้ · Member ที่ไม่มีแผนก = ดูอย่างเดียว · ตั้งค่าทีมเฉพาะ Admin</p>
             ${can ? `<div class="mt-4 flex flex-wrap items-center gap-2">${btn(`data-rb="preview"${nDraft ? '' : ' disabled'}`, `บันทึกสิทธิ์${nDraft ? ` (${nDraft})` : ''}`, 'primary')}${nDraft ? btn('data-rb="discard"', 'ยกเลิก') : ''}</div><div id="cw-rb-preview"></div>` : ''}
@@ -289,6 +298,7 @@
             return;
         }
         if (what === 'audit') return audit();
+        if (what === 'toggle-side') { try { localStorage.setItem(SIDE_KEY, sideHidden() ? '0' : '1'); } catch (er) { } applySide(); paint(); return; }
     }
 
     /* summary of the changes before saving, with a warning for wide rights */
