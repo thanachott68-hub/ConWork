@@ -1,12 +1,12 @@
 /* ============================================================
    ConWork UI — layered workspace theme (ux/ui-design)
    Loaded LAST and only by app.html. Every rule is scoped to
-   body[data-page="app"] so index.html and the other pages that
+   body.cw-ui so index.html and the other pages that
    share skylearn.css are not affected.
    Presentation only: no IDs, classes used by JS, or markup change.
    ============================================================ */
 
-body[data-page="app"] {
+body.cw-ui {
     --cw-blue: #4F82EE;          /* brand: focus ring, accents */
     --cw-blue-act: #3B6FDB;      /* button fill, white text 4.7:1 */
     --cw-blue-ink: #2F5BB8;      /* links, active label 6:1 */
@@ -32,7 +32,7 @@ body[data-page="app"] {
     background-color: var(--cw-outer) !important;
 }
 
-html.dark body[data-page="app"] {
+html.dark body.cw-ui {
     --cw-blue-soft: rgba(122, 162, 245, .22);
     --cw-blue-ink: #C9D9FB;
     --cw-ink: #E7EBF1;
@@ -46,23 +46,23 @@ html.dark body[data-page="app"] {
 }
 
 /* Headings use the same family (Inter + IBM Plex Sans Thai) as body text */
-body[data-page="app"] h1,
-body[data-page="app"] h2,
-body[data-page="app"] h3,
-body[data-page="app"] .font-display {
+body.cw-ui h1,
+body.cw-ui h2,
+body.cw-ui h3,
+body.cw-ui .font-display {
     font-family: var(--font-display) !important;
     letter-spacing: -0.01em;
 }
 
 /* ---------- Shell: floating sidebar + floating content panel (desktop/laptop) ---------- */
 @media (min-width: 1024px) {
-    body[data-page="app"] #app-screen {
+    body.cw-ui .cw-shell {
         background: var(--cw-outer);
         padding: 12px;
         gap: 12px;
     }
 
-    body[data-page="app"] #app-sidebar {
+    body.cw-ui #app-sidebar {
         background: var(--cw-card) !important;
         border: 1px solid var(--cw-line) !important;
         border-radius: var(--cw-radius);
@@ -70,7 +70,7 @@ body[data-page="app"] .font-display {
         overflow: hidden;
     }
 
-    body[data-page="app"] #app-screen > main {
+    body.cw-ui .cw-panel {
         background: var(--cw-panel) !important;
         border-radius: var(--cw-radius);
         box-shadow: var(--cw-shadow-panel);
@@ -79,28 +79,28 @@ body[data-page="app"] .font-display {
 }
 
 /* ---------- Sidebar ---------- */
-body[data-page="app"] #app-sidebar {
+body.cw-ui #app-sidebar {
     background-color: var(--cw-card) !important;
 }
 
-body[data-page="app"] #sidebar-logo-btn {
+body.cw-ui #sidebar-logo-btn {
     border-bottom: 0 !important;
     height: 72px;
 }
 
-body[data-page="app"] #app-sidebar h2 {
+body.cw-ui #app-sidebar h2 {
     font-size: 18px;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--cw-ink) !important;
 }
 
-body[data-page="app"] #app-sidebar nav {
+body.cw-ui #app-sidebar nav {
     padding-top: 8px;
 }
 
-body[data-page="app"] #app-sidebar .nav-item,
-body[data-page="app"] #app-sidebar .subnav-item {
+body.cw-ui #app-sidebar .nav-item,
+body.cw-ui #app-sidebar .subnav-item {
     border-radius: 12px !important;
     min-height: 44px;
     font-weight: 500;
@@ -108,57 +108,57 @@ body[data-page="app"] #app-sidebar .subnav-item {
     box-shadow: none !important;
 }
 
-html.dark body[data-page="app"] #app-sidebar .nav-item,
-html.dark body[data-page="app"] #app-sidebar .subnav-item {
+html.dark body.cw-ui #app-sidebar .nav-item,
+html.dark body.cw-ui #app-sidebar .subnav-item {
     color: rgba(255, 255, 255, .68) !important;
 }
 
-body[data-page="app"] #app-sidebar .nav-item i,
-body[data-page="app"] #app-sidebar .subnav-item i {
+body.cw-ui #app-sidebar .nav-item i,
+body.cw-ui #app-sidebar .subnav-item i {
     color: currentColor !important;
     opacity: .85;
 }
 
-body[data-page="app"] #app-sidebar .nav-item:hover,
-body[data-page="app"] #app-sidebar .subnav-item:hover {
+body.cw-ui #app-sidebar .nav-item:hover,
+body.cw-ui #app-sidebar .subnav-item:hover {
     background-color: var(--cw-panel) !important;
     color: var(--cw-ink) !important;
 }
 
 /* Active page: soft blue pill that starts at the sidebar edge (rounded right end).
    JS marks the active link with .bg-blue-600 — we only restyle it. */
-body[data-page="app"] #app-sidebar .nav-item.bg-blue-600,
-body[data-page="app"] #app-sidebar .subnav-item.bg-blue-600 {
+body.cw-ui #app-sidebar .nav-item.bg-blue-600,
+body.cw-ui #app-sidebar .subnav-item.bg-blue-600 {
     background-color: var(--cw-blue-soft) !important;
     color: var(--cw-blue-ink) !important;
     font-weight: 600;
     box-shadow: none !important;
 }
 
-body[data-page="app"] #app-sidebar .nav-item.bg-blue-600 i,
-body[data-page="app"] #app-sidebar .subnav-item.bg-blue-600 i {
+body.cw-ui #app-sidebar .nav-item.bg-blue-600 i,
+body.cw-ui #app-sidebar .subnav-item.bg-blue-600 i {
     color: var(--cw-blue-ink) !important;
     opacity: 1;
 }
 
-body[data-page="app"] #app-sidebar.w-64 .nav-item.bg-blue-600 {
+body.cw-ui #app-sidebar.w-64 .nav-item.bg-blue-600 {
     margin-left: -16px;
     padding-left: 32px;
     border-radius: 0 999px 999px 0 !important;
     min-height: 48px;
 }
 
-body[data-page="app"] #sidebar-profile-section {
+body.cw-ui #sidebar-profile-section {
     background-color: transparent !important;
     border-top: 1px solid var(--cw-line) !important;
 }
 
-body[data-page="app"] #sidebar-profile-section:hover {
+body.cw-ui #sidebar-profile-section:hover {
     background-color: var(--cw-panel) !important;
 }
 
 /* ---------- Top header (sits inside the panel) ---------- */
-body[data-page="app"] main > header {
+body.cw-ui .cw-panel > header {
     background-color: transparent !important;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -167,13 +167,13 @@ body[data-page="app"] main > header {
     height: 72px;
 }
 
-body[data-page="app"] #main-header-title {
+body.cw-ui #main-header-title {
     font-size: 20px;
     font-weight: 600;
     color: var(--cw-ink) !important;
 }
 
-body[data-page="app"] #header-switch-team {
+body.cw-ui #header-switch-team {
     border-radius: 999px;
     border-color: var(--cw-line);
     background: var(--cw-card);
@@ -181,51 +181,51 @@ body[data-page="app"] #header-switch-team {
 }
 
 /* ---------- Cards inside views: hairline + layered soft shadow ---------- */
-body[data-page="app"] .view-section .bg-white.border,
-body[data-page="app"] .view-section .bg-white.rounded-2xl,
-body[data-page="app"] .view-section .bg-white.rounded-xl.shadow-sm {
+body.cw-ui .view-section .bg-white.border,
+body.cw-ui .view-section .bg-white.rounded-2xl,
+body.cw-ui .view-section .bg-white.rounded-xl.shadow-sm {
     background-color: var(--cw-card) !important;
     border-color: var(--cw-line) !important;
     box-shadow: var(--cw-shadow-card) !important;
 }
 
-body[data-page="app"] .view-section .bg-white.rounded-2xl,
-body[data-page="app"] .view-section .bg-white.rounded-xl.border {
+body.cw-ui .view-section .bg-white.rounded-2xl,
+body.cw-ui .view-section .bg-white.rounded-xl.border {
     border-radius: var(--cw-card-radius) !important;
 }
 
 /* ---------- Buttons ---------- */
-body[data-page="app"] .bg-blue-600:not(.nav-item):not(.subnav-item) {
+body.cw-ui .bg-blue-600:not(.nav-item):not(.subnav-item) {
     background-color: var(--cw-blue-act) !important;
 }
 
-body[data-page="app"] button.bg-blue-600,
-body[data-page="app"] a.bg-blue-600:not(.nav-item):not(.subnav-item) {
+body.cw-ui button.bg-blue-600,
+body.cw-ui a.bg-blue-600:not(.nav-item):not(.subnav-item) {
     border-radius: 999px;
     font-weight: 600;
     box-shadow: 0 6px 16px rgba(59, 111, 219, .28);
 }
 
-body[data-page="app"] button.bg-blue-600:hover,
-body[data-page="app"] a.bg-blue-600:not(.nav-item):not(.subnav-item):hover {
+body.cw-ui button.bg-blue-600:hover,
+body.cw-ui a.bg-blue-600:not(.nav-item):not(.subnav-item):hover {
     background-color: var(--cw-blue-ink) !important;
 }
 
 /* ---------- Focus ---------- */
-body[data-page="app"] :focus-visible {
+body.cw-ui :focus-visible {
     outline: 2px solid var(--cw-blue) !important;
     outline-offset: 2px;
 }
 
 /* ---------- Big numbers: light weight for a refined look (Latin digits only; Thai stays regular) ---------- */
-body[data-page="app"] .text-3xl.font-bold,
-body[data-page="app"] .text-4xl.font-bold {
+body.cw-ui .text-3xl.font-bold,
+body.cw-ui .text-4xl.font-bold {
     font-weight: 300 !important;
     letter-spacing: -0.03em;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    body[data-page="app"] * {
+    body.cw-ui * {
         transition: none !important;
         animation: none !important;
     }
@@ -236,7 +236,7 @@ body[data-page="app"] .text-4xl.font-bold {
    ============================================================ */
 
 /* Greeting becomes a deep-ink hero card with a quiet ring motif */
-body[data-page="app"] .cw-dash-hero {
+body.cw-ui .cw-dash-hero {
     position: relative;
     overflow: hidden;
     padding: 28px 32px;
@@ -246,8 +246,8 @@ body[data-page="app"] .cw-dash-hero {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 48px -24px rgba(20, 26, 36, .45);
 }
 
-body[data-page="app"] .cw-dash-hero::before,
-body[data-page="app"] .cw-dash-hero::after {
+body.cw-ui .cw-dash-hero::before,
+body.cw-ui .cw-dash-hero::after {
     content: "";
     position: absolute;
     border-radius: 50%;
@@ -255,50 +255,50 @@ body[data-page="app"] .cw-dash-hero::after {
     pointer-events: none;
 }
 
-body[data-page="app"] .cw-dash-hero::before { right: -90px; top: -110px; width: 320px; height: 320px; }
-body[data-page="app"] .cw-dash-hero::after { right: -20px; top: -40px; width: 180px; height: 180px; }
+body.cw-ui .cw-dash-hero::before { right: -90px; top: -110px; width: 320px; height: 320px; }
+body.cw-ui .cw-dash-hero::after { right: -20px; top: -40px; width: 180px; height: 180px; }
 
-body[data-page="app"] .cw-dash-hero h2 {
+body.cw-ui .cw-dash-hero h2 {
     color: #FFFFFF !important;
     font-weight: 600 !important;
     letter-spacing: -0.02em;
 }
 
-body[data-page="app"] .cw-dash-hero p {
+body.cw-ui .cw-dash-hero p {
     color: #C9D2E0 !important;
 }
 
-body[data-page="app"] .cw-dash-dots {
+body.cw-ui .cw-dash-dots {
     display: flex;
     gap: 5px;
     margin-bottom: 10px;
 }
 
-body[data-page="app"] .cw-dash-dots span {
+body.cw-ui .cw-dash-dots span {
     width: 8px;
     height: 8px;
     border-radius: 50%;
 }
 
-body[data-page="app"] .cw-dash-dots span:nth-child(1) { background: var(--cw-blue); }
-body[data-page="app"] .cw-dash-dots span:nth-child(2) { background: var(--cw-green); }
-body[data-page="app"] .cw-dash-dots span:nth-child(3) { background: var(--cw-pink); }
+body.cw-ui .cw-dash-dots span:nth-child(1) { background: var(--cw-blue); }
+body.cw-ui .cw-dash-dots span:nth-child(2) { background: var(--cw-green); }
+body.cw-ui .cw-dash-dots span:nth-child(3) { background: var(--cw-pink); }
 
-body[data-page="app"] .view-section .cw-dash-hero .cw-dash-range.bg-white {
+body.cw-ui .view-section .cw-dash-hero .cw-dash-range.bg-white {
     background: rgba(255, 255, 255, .08) !important;
     border-color: rgba(255, 255, 255, .14) !important;
     border-radius: 999px !important;
     box-shadow: none !important;
 }
 
-body[data-page="app"] .cw-dash-hero .cw-dash-range input,
-body[data-page="app"] .cw-dash-hero .cw-dash-range i,
-body[data-page="app"] .cw-dash-hero .cw-dash-range span {
+body.cw-ui .cw-dash-hero .cw-dash-range input,
+body.cw-ui .cw-dash-hero .cw-dash-range i,
+body.cw-ui .cw-dash-hero .cw-dash-range span {
     color: #E7EBF1 !important;
     color-scheme: dark;
 }
 
-body[data-page="app"] .cw-dash-hero .cw-dash-range button {
+body.cw-ui .cw-dash-hero .cw-dash-range button {
     background: rgba(255, 255, 255, .14) !important;
     color: #FFFFFF !important;
     border-radius: 999px;
@@ -307,7 +307,7 @@ body[data-page="app"] .cw-dash-hero .cw-dash-range button {
 
 /* KPI row: equal columns on wide screens (keeps horizontal scroll on phones) */
 @media (min-width: 1280px) {
-    body[data-page="app"] .cw-dash-kpis {
+    body.cw-ui .cw-dash-kpis {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
         overflow: visible;
@@ -315,26 +315,26 @@ body[data-page="app"] .cw-dash-hero .cw-dash-range button {
         margin-right: 0;
     }
 
-    body[data-page="app"] .cw-dash-kpis > div {
+    body.cw-ui .cw-dash-kpis > div {
         min-width: 0;
     }
 }
 
-body[data-page="app"] .cw-dash-kpis > div {
+body.cw-ui .cw-dash-kpis > div {
     padding: 20px 22px !important;
 }
 
-body[data-page="app"] .cw-dash-kpis > div:hover {
+body.cw-ui .cw-dash-kpis > div:hover {
     transform: translateY(-3px);
 }
 
-body[data-page="app"] .cw-dash-kpis > div > .flex {
+body.cw-ui .cw-dash-kpis > div > .flex {
     flex-direction: column;
     align-items: flex-start !important;
     gap: 14px !important;
 }
 
-body[data-page="app"] .cw-dash-kpis > div > .flex > div:first-child {
+body.cw-ui .cw-dash-kpis > div > .flex > div:first-child {
     width: 40px !important;
     height: 40px !important;
     border-radius: 12px !important;
@@ -343,12 +343,12 @@ body[data-page="app"] .cw-dash-kpis > div > .flex > div:first-child {
     color: var(--cw-ink) !important;
 }
 
-html.dark body[data-page="app"] .cw-dash-kpis > div > .flex > div:first-child {
+html.dark body.cw-ui .cw-dash-kpis > div > .flex > div:first-child {
     background: rgba(255, 255, 255, .06) !important;
 }
 
 /* Box title: larger and darker */
-body[data-page="app"] .cw-dash-kpis h3 {
+body.cw-ui .cw-dash-kpis h3 {
     font-size: 17px !important;
     font-weight: 600 !important;
     color: var(--cw-ink) !important;
@@ -356,11 +356,11 @@ body[data-page="app"] .cw-dash-kpis h3 {
 }
 
 /* Trend line → pill with an up/down arrow; colour says better (green) or worse (red) */
-body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] {
+body.cw-ui .cw-dash-kpis [id^="dash-trend-"] {
     margin-top: 12px !important;
 }
 
-body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span {
+body.cw-ui .cw-dash-kpis [id^="dash-trend-"] > span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -371,43 +371,43 @@ body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span {
     color: var(--cw-muted) !important;
 }
 
-body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span.text-green-500 {
+body.cw-ui .cw-dash-kpis [id^="dash-trend-"] > span.text-green-500 {
     background: #E9F6F0;
     color: #2E7D5B !important;
 }
 
-body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span.text-red-500 {
+body.cw-ui .cw-dash-kpis [id^="dash-trend-"] > span.text-red-500 {
     background: #FDECEB;
     color: #C2413A !important;
 }
 
-html.dark body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span { background: rgba(255, 255, 255, .06); }
-html.dark body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span.text-green-500 { background: #17302A; color: #7FD1AE !important; }
-html.dark body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span.text-red-500 { background: #3A1D1B; color: #F28B82 !important; }
+html.dark body.cw-ui .cw-dash-kpis [id^="dash-trend-"] > span { background: rgba(255, 255, 255, .06); }
+html.dark body.cw-ui .cw-dash-kpis [id^="dash-trend-"] > span.text-green-500 { background: #17302A; color: #7FD1AE !important; }
+html.dark body.cw-ui .cw-dash-kpis [id^="dash-trend-"] > span.text-red-500 { background: #3A1D1B; color: #F28B82 !important; }
 
 /* Donut: thinner ring, no inner shadow */
-body[data-page="app"] #dash-donut-chart + div {
+body.cw-ui #dash-donut-chart + div {
     inset: 14px !important;
     box-shadow: none !important;
     background: var(--cw-card) !important;
 }
 
 /* Recent projects rows */
-body[data-page="app"] .cw-dash-proj:hover {
+body.cw-ui .cw-dash-proj:hover {
     background: var(--cw-panel);
 }
 
-html.dark body[data-page="app"] .cw-dash-proj .bg-gray-100 {
+html.dark body.cw-ui .cw-dash-proj .bg-gray-100 {
     background: rgba(255, 255, 255, .06) !important;
 }
 
 /* The dashboard view is a scrolling flex column: keep sections at their natural height */
-body[data-page="app"] #view-dashboard > * {
+body.cw-ui #view-dashboard > * {
     flex-shrink: 0;
 }
 
 /* Dark mode: lift the hero off the dark panel */
-html.dark body[data-page="app"] .cw-dash-hero {
+html.dark body.cw-ui .cw-dash-hero {
     background: #1E2836;
     border: 1px solid rgba(255, 255, 255, .08);
 }
@@ -415,25 +415,91 @@ html.dark body[data-page="app"] .cw-dash-hero {
 /* Phones keep the existing mobile greeting (plain text, no card — see mobile-nav.css),
    so undo the hero colours there */
 @media (max-width: 640px) {
-    body[data-page="app"] .cw-dash-hero::before,
-    body[data-page="app"] .cw-dash-hero::after,
-    body[data-page="app"] .cw-dash-dots { display: none; }
-    body[data-page="app"] .cw-dash-hero h2 { color: var(--cw-ink) !important; }
-    body[data-page="app"] .cw-dash-hero p { color: var(--cw-muted) !important; }
-    body[data-page="app"] .view-section .cw-dash-hero .cw-dash-range.bg-white {
+    body.cw-ui .cw-dash-hero::before,
+    body.cw-ui .cw-dash-hero::after,
+    body.cw-ui .cw-dash-dots { display: none; }
+    body.cw-ui .cw-dash-hero h2 { color: var(--cw-ink) !important; }
+    body.cw-ui .cw-dash-hero p { color: var(--cw-muted) !important; }
+    body.cw-ui .view-section .cw-dash-hero .cw-dash-range.bg-white {
         background: var(--cw-card) !important;
         border-color: var(--cw-line) !important;
         border-radius: 0.875rem !important;
     }
-    body[data-page="app"] .cw-dash-hero .cw-dash-range input,
-    body[data-page="app"] .cw-dash-hero .cw-dash-range i,
-    body[data-page="app"] .cw-dash-hero .cw-dash-range span {
+    body.cw-ui .cw-dash-hero .cw-dash-range input,
+    body.cw-ui .cw-dash-hero .cw-dash-range i,
+    body.cw-ui .cw-dash-hero .cw-dash-range span {
         color: var(--cw-ink) !important;
         color-scheme: light;
     }
-    html.dark body[data-page="app"] .cw-dash-hero .cw-dash-range input { color-scheme: dark; }
-    body[data-page="app"] .cw-dash-hero .cw-dash-range button {
+    html.dark body.cw-ui .cw-dash-hero .cw-dash-range input { color-scheme: dark; }
+    body.cw-ui .cw-dash-hero .cw-dash-range button {
         background: #F2F4F7 !important;
         color: var(--cw-ink) !important;
     }
+}
+
+
+/* ============================================================
+   Team selection (team.html) — same shell, team cards, mailbox, profile
+   ============================================================ */
+body.cw-ui .tm-page-bg,
+body.cw-ui .cw-panel > main {
+    background: transparent !important;
+}
+
+body.cw-ui .tm-topbar {
+    height: 72px !important;
+}
+
+body.cw-ui #tm-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--cw-ink) !important;
+}
+
+body.cw-ui #tm-code-bar,
+body.cw-ui #tm-grid > *,
+body.cw-ui #tm-mailbox,
+body.cw-ui #tab-profile .bg-white {
+    background-color: var(--cw-card) !important;
+    border: 1px solid var(--cw-line) !important;
+    border-radius: var(--cw-card-radius) !important;
+    box-shadow: var(--cw-shadow-card) !important;
+}
+
+body.cw-ui #tm-grid > * {
+    overflow: hidden;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s;
+}
+
+body.cw-ui #tm-grid > *:hover {
+    transform: translateY(-3px);
+}
+
+body.cw-ui .tm-input {
+    border-radius: 12px !important;
+}
+
+body.cw-ui #tm-leave-btn {
+    border-radius: 999px;
+}
+
+/* ============================================================
+   Sign-in and profile setup (login.html, profile-setup.html)
+   ============================================================ */
+body.cw-ui[data-page="login"],
+body.cw-ui[data-page="profile"] {
+    background-color: var(--cw-panel) !important;
+}
+
+body.cw-ui[data-page="profile"] main .bg-white,
+body.cw-ui[data-page="login"] .bg-white.rounded-2xl,
+body.cw-ui[data-page="login"] .bg-white.rounded-3xl {
+    border-color: var(--cw-line) !important;
+    box-shadow: var(--cw-shadow-card) !important;
+}
+
+body.cw-ui[data-page="profile"] .tm-topbar {
+    background: transparent !important;
+    border-bottom: 1px solid var(--cw-line) !important;
 }

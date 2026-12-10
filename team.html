@@ -150,7 +150,7 @@
     <link rel="stylesheet" href="css/ipad.css?v=9">
 </head>
 
-<body data-page="team" class="text-gray-800 antialiased h-screen overflow-hidden flex flex-col font-sans bg-cream">
+<body data-page="team" class="cw-ui text-gray-800 antialiased h-screen overflow-hidden flex flex-col font-sans bg-cream">
     <style>
         .tm-cover {
             position: relative;
@@ -572,7 +572,7 @@
         }
     </style>
 
-    <div class="flex flex-1 min-h-0">
+    <div class="cw-shell flex flex-1 min-h-0">
         <!-- ================= SIDEBAR (same look as app.html) ================= -->
         <aside id="app-sidebar" class="w-64 shrink-0 bg-slate-900 text-white flex flex-col shadow-xl z-20">
             <a href="index.html" onclick="goToLandingPage(); return false;" title="กลับหน้าแรก"
@@ -613,7 +613,7 @@
             </a>
         </aside>
 
-        <div class="flex-1 min-w-0 flex flex-col">
+        <div class="cw-panel flex-1 min-w-0 flex flex-col">
             <!-- ================= TOP BAR (same look as app.html) ================= -->
             <header
                 class="tm-topbar h-16 shrink-0 bg-cream border-b border-gray-200 flex items-center px-6 gap-3 shadow-sm z-10">
@@ -1954,6 +1954,9 @@
     </script>
     <!-- phones: bottom navbar (ทีม · Mailbox · โปรไฟล์) and the "team.html · Mobile" look -->
     <link rel="stylesheet" href="css/team-mobile.css?v=2">
+    <!-- ConWork layered UI (ux/ui-design) — loaded last -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/conwork-ui.css?v=3">
     <script src="js/team-mobile.js?v=1"></script>
     <!-- installable app + system notifications (all screen sizes) -->
     <script src="js/pwa.js?v=2"></script>

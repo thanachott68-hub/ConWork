@@ -216,9 +216,12 @@
         html.dark body.bg-cream, html.dark #login-screen { background-color: #0f172a; }
     </style>
     <link rel="stylesheet" href="css/ipad.css?v=9">
+    <!-- ConWork layered UI (ux/ui-design) — loaded last -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/conwork-ui.css?v=3">
 </head>
 
-<body data-page="login" class="text-gray-800 antialiased h-screen overflow-hidden flex flex-col font-sans bg-cream">
+<body data-page="login" class="cw-ui text-gray-800 antialiased h-screen overflow-hidden flex flex-col font-sans bg-cream">
 
     <!-- ================= LOGIN SCREEN ================= -->
     <div id="login-screen" class="auth-flow-wrapper absolute inset-0 z-50 items-center justify-center"
