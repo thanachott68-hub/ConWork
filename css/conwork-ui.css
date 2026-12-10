@@ -1122,3 +1122,37 @@ html:not(.dark) body.cw-ui .view-section .text-red-500 {
         margin: -8px -10px -8px 0;
     }
 }
+
+/* ============================================================
+   Accounting is still in beta: "(Beta)" next to its menu labels
+   ============================================================ */
+body.cw-ui #app-sidebar .cw-beta {
+    margin-left: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9A5B0B;
+    white-space: nowrap;
+}
+
+html.dark body.cw-ui #app-sidebar .cw-beta { color: #F2B766; }
+
+/* collapsed sidebar: hide it with the other labels */
+body.cw-ui #app-sidebar.w-20 .cw-beta { display: none; }
+
+/* phone bottom bar and page title */
+html body.cw-ui #cwm-bnav button[data-v="accounting"] .lb::after {
+    content: " (Beta)";
+    font-weight: 600;
+    color: #9A5B0B;
+}
+
+html.dark body.cw-ui #cwm-bnav button[data-v="accounting"] .lb::after { color: #F2B766; }
+
+body.cw-ui .cw-panel:has(#view-accounting:not(.hidden)) #main-header-title::after {
+    content: " (Beta)";
+    font-size: 14px;
+    font-weight: 600;
+    color: #9A5B0B;
+}
+
+html.dark body.cw-ui .cw-panel:has(#view-accounting:not(.hidden)) #main-header-title::after { color: #F2B766; }
