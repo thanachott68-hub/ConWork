@@ -503,3 +503,127 @@ body.cw-ui[data-page="profile"] .tm-topbar {
     background: transparent !important;
     border-bottom: 1px solid var(--cw-line) !important;
 }
+
+/* ============================================================
+   Projects (#view-projects) — filter pills, white cards, green progress
+   ============================================================ */
+body.cw-ui #proj-filter-toggle-container {
+    background: #E9ECF1 !important;
+    border-radius: 999px !important;
+    padding: 4px !important;
+}
+
+html.dark body.cw-ui #proj-filter-toggle-container { background: rgba(255, 255, 255, .06) !important; }
+
+body.cw-ui #proj-filter-toggle-container > button {
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    min-height: 36px;
+}
+
+body.cw-ui #proj-filter-toggle-container > button:not(.bg-blue-600) {
+    background: transparent !important;
+}
+
+body.cw-ui #project-search-input,
+body.cw-ui #project-status-filter {
+    border-radius: 999px !important;
+    background-color: var(--cw-card);
+    border-color: var(--cw-line) !important;
+    min-height: 40px;
+}
+
+body.cw-ui #projects-container {
+    gap: 20px;
+}
+
+/* one calm card surface for every project; the project's colour stays on the top strip */
+body.cw-ui #projects-container > div {
+    background-color: var(--cw-card) !important;
+    border: 1px solid var(--cw-line) !important;
+    border-radius: var(--cw-card-radius) !important;
+    box-shadow: var(--cw-shadow-card) !important;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s;
+}
+
+body.cw-ui #projects-container > div:hover {
+    transform: translateY(-3px);
+}
+
+body.cw-ui #projects-container > div > .absolute.top-0 {
+    height: 4px !important;
+}
+
+/* progress always reads as progress (green), on a light track */
+body.cw-ui #projects-container .h-1\.5.rounded-full.bg-gray-200 {
+    background: #EEF0F3 !important;
+    height: 6px !important;
+}
+
+body.cw-ui #projects-container .h-1\.5.rounded-full.bg-gray-200 > div {
+    background: var(--cw-green) !important;
+    height: 6px !important;
+}
+
+html.dark body.cw-ui #projects-container .h-1\.5.rounded-full.bg-gray-200 { background: rgba(255, 255, 255, .08) !important; }
+
+/* ============================================================
+   Kanban (#view-tasks) — section headers, columns, task cards
+   ============================================================ */
+body.cw-ui #view-tasks #task-project-name {
+    font-size: 24px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+}
+
+body.cw-ui #supervisor-task-filters {
+    background: #E9ECF1 !important;
+    border-radius: 999px !important;
+    padding: 4px !important;
+}
+
+body.cw-ui #supervisor-task-filters > button {
+    border-radius: 999px !important;
+    min-height: 36px;
+}
+
+/* section header keeps its colour (it identifies the section) but sits flatter */
+body.cw-ui .task-section-header {
+    border-radius: 16px !important;
+    box-shadow: 0 8px 18px -10px rgba(16, 24, 40, .35) !important;
+    min-height: 52px;
+}
+
+body.cw-ui #task-sections-board .column-body {
+    border-radius: 18px !important;
+    padding: 8px !important;
+}
+
+body.cw-ui #task-sections-board {
+    gap: 20px !important;
+}
+
+/* task cards: white cards get the hairline + soft shadow; pending/done/rejected keep their tint */
+body.cw-ui [data-task-id] {
+    border-radius: 14px !important;
+    padding: 14px !important;
+    transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s !important;
+}
+
+body.cw-ui [data-task-id].bg-white {
+    background-color: var(--cw-card) !important;
+    border-color: var(--cw-line) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(16, 24, 40, .04), 0 10px 22px -14px rgba(16, 24, 40, .22) !important;
+}
+
+body.cw-ui [data-task-id]:hover {
+    transform: translateY(-2px);
+}
+
+/* drag-and-drop clones must not animate (SortableJS) */
+body.cw-ui .sortable-ghost[data-task-id],
+body.cw-ui .sortable-drag[data-task-id],
+body.cw-ui .sortable-chosen[data-task-id] {
+    transform: none !important;
+    transition: none !important;
+}
