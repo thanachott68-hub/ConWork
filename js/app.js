@@ -1908,10 +1908,10 @@ const App = {
             const diff = current - prev;
             if (diff > 0) {
                 const color = isPending ? "text-red-500" : "text-green-500";
-                el.innerHTML = `<span class="${color} flex items-center gap-1"><i class="fa-solid fa-arrow-trend-up"></i> +${diff} จากงวดที่แล้ว</span>`;
+                el.innerHTML = `<span class="${color} flex items-center gap-1"><i class="fa-solid fa-arrow-up"></i> +${diff} จากงวดที่แล้ว</span>`;
             } else if (diff < 0) {
                 const color = isPending ? "text-green-500" : "text-red-500";
-                el.innerHTML = `<span class="${color} flex items-center gap-1"><i class="fa-solid fa-arrow-trend-down"></i> ${diff} จากงวดที่แล้ว</span>`;
+                el.innerHTML = `<span class="${color} flex items-center gap-1"><i class="fa-solid fa-arrow-down"></i> ${diff} จากงวดที่แล้ว</span>`;
             } else {
                 el.innerHTML = `<span class="text-gray-400 flex items-center gap-1"><i class="fa-solid fa-minus"></i> เท่าเดิม</span>`;
             }
@@ -1947,17 +1947,17 @@ const App = {
         const chartEl = document.getElementById('dash-donut-chart');
         if (chartEl) {
             if (total === 0) {
-                chartEl.style.background = 'conic-gradient(#e5e7eb 0% 100%)';
+                chartEl.style.background = 'conic-gradient(#E6E8EC 0% 100%)';
             } else {
                 let compEnd = compPct;
                 let inProgEnd = compEnd + inProgPct;
                 let pendEnd = inProgEnd + pendPct;
                 
                 chartEl.style.background = `conic-gradient(
-                    #4285F4 0% ${compEnd}%, 
-                    #34A853 ${compEnd}% ${inProgEnd}%, 
-                    #FBBC05 ${inProgEnd}% ${pendEnd}%, 
-                    #EA4335 ${pendEnd}% 100%
+                    #5CB893 0% ${compEnd}%, 
+                    #4F82EE ${compEnd}% ${inProgEnd}%, 
+                    #E0A040 ${inProgEnd}% ${pendEnd}%, 
+                    #E07A73 ${pendEnd}% 100%
                 )`;
             }
         }
@@ -1992,22 +1992,17 @@ const App = {
                     }
 
                     projectsHtml += `
-                        <div onclick="App.state.currentProject='${p.id}'; App.switchView('tasks')" class="flex flex-col md:flex-row md:items-center gap-4 p-4 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors border border-transparent hover:border-gray-100">
-                            <div class="w-12 h-12 rounded-xl ${color.bg} ${color.text} flex items-center justify-center text-xl shrink-0"><i class="fa-solid ${color.icon}"></i></div>
+                        <div onclick="App.state.currentProject='${p.id}'; App.switchView('tasks')" class="cw-dash-proj flex flex-col md:flex-row md:items-center gap-4 p-4 rounded-2xl cursor-pointer transition-colors">
+                            <div class="w-11 h-11 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center text-lg shrink-0"><i class="fa-solid ${color.icon}"></i></div>
                             <div class="flex-1 min-w-0">
-                                <h4 class="font-bold text-gray-800 truncate" data-no-i18n>${App._esc(p.name || 'ไม่มีชื่อ')}</h4>
-                                <div class="flex items-center gap-4 mt-1">
-                                    <div class="text-xs text-gray-500 font-medium">${progress}%</div>
-                                    <div class="text-xs text-gray-400"><i class="fa-regular fa-clock"></i> Due: ${p.endDate || 'ไม่มีกำหนด'}</div>
-                                </div>
+                                <h4 class="font-semibold text-gray-800 truncate" data-no-i18n>${App._esc(p.name || 'ไม่มีชื่อ')}</h4>
+                                <div class="text-xs text-gray-500 mt-1"><i class="fa-regular fa-clock"></i> Due: ${p.endDate || 'ไม่มีกำหนด'}</div>
                             </div>
-                            <div class="w-full md:w-64 h-6 rounded-full bg-red-100 relative shrink-0 overflow-hidden">
-                                <div class="absolute top-0 left-0 h-full bg-green-500 flex items-center justify-center rounded-full" style="width: ${progress}%;">
-                                    <span class="text-[10px] font-bold text-white ${progress < 10 ? 'hidden' : ''}">${progress}%</span>
+                            <div class="w-full md:w-64 flex items-center gap-3 shrink-0">
+                                <div class="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="h-full rounded-full" style="width: ${progress}%; background: #5CB893;"></div>
                                 </div>
-                                <div class="absolute top-0 right-0 h-full w-[${100 - progress}%] flex items-center justify-center">
-                                    <span class="text-[10px] font-bold text-gray-600 ${100 - progress < 10 ? 'hidden' : ''}">${100 - progress}%</span>
-                                </div>
+                                <span class="text-sm font-semibold text-gray-700 tabular-nums w-10 text-right">${progress}%</span>
                             </div>
                         </div>
                     `;

@@ -230,3 +230,210 @@ body[data-page="app"] .text-4xl.font-bold {
         animation: none !important;
     }
 }
+
+/* ============================================================
+   Dashboard (#view-dashboard) — hero, KPI row, trends, charts
+   ============================================================ */
+
+/* Greeting becomes a deep-ink hero card with a quiet ring motif */
+body[data-page="app"] .cw-dash-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 28px 32px;
+    border-radius: var(--cw-radius);
+    background: #141A24;
+    color: #FFFFFF;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 48px -24px rgba(20, 26, 36, .45);
+}
+
+body[data-page="app"] .cw-dash-hero::before,
+body[data-page="app"] .cw-dash-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .08);
+    pointer-events: none;
+}
+
+body[data-page="app"] .cw-dash-hero::before { right: -90px; top: -110px; width: 320px; height: 320px; }
+body[data-page="app"] .cw-dash-hero::after { right: -20px; top: -40px; width: 180px; height: 180px; }
+
+body[data-page="app"] .cw-dash-hero h2 {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em;
+}
+
+body[data-page="app"] .cw-dash-hero p {
+    color: #C9D2E0 !important;
+}
+
+body[data-page="app"] .cw-dash-dots {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+body[data-page="app"] .cw-dash-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+body[data-page="app"] .cw-dash-dots span:nth-child(1) { background: var(--cw-blue); }
+body[data-page="app"] .cw-dash-dots span:nth-child(2) { background: var(--cw-green); }
+body[data-page="app"] .cw-dash-dots span:nth-child(3) { background: var(--cw-pink); }
+
+body[data-page="app"] .view-section .cw-dash-hero .cw-dash-range.bg-white {
+    background: rgba(255, 255, 255, .08) !important;
+    border-color: rgba(255, 255, 255, .14) !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+}
+
+body[data-page="app"] .cw-dash-hero .cw-dash-range input,
+body[data-page="app"] .cw-dash-hero .cw-dash-range i,
+body[data-page="app"] .cw-dash-hero .cw-dash-range span {
+    color: #E7EBF1 !important;
+    color-scheme: dark;
+}
+
+body[data-page="app"] .cw-dash-hero .cw-dash-range button {
+    background: rgba(255, 255, 255, .14) !important;
+    color: #FFFFFF !important;
+    border-radius: 999px;
+    min-height: 0;
+}
+
+/* KPI row: equal columns on wide screens (keeps horizontal scroll on phones) */
+@media (min-width: 1280px) {
+    body[data-page="app"] .cw-dash-kpis {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        overflow: visible;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    body[data-page="app"] .cw-dash-kpis > div {
+        min-width: 0;
+    }
+}
+
+body[data-page="app"] .cw-dash-kpis > div {
+    padding: 20px 22px !important;
+}
+
+body[data-page="app"] .cw-dash-kpis > div:hover {
+    transform: translateY(-3px);
+}
+
+body[data-page="app"] .cw-dash-kpis > div > .flex {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 14px !important;
+}
+
+body[data-page="app"] .cw-dash-kpis > div > .flex > div:first-child {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+    font-size: 18px !important;
+    background: #F2F4F7 !important;
+    color: var(--cw-ink) !important;
+}
+
+html.dark body[data-page="app"] .cw-dash-kpis > div > .flex > div:first-child {
+    background: rgba(255, 255, 255, .06) !important;
+}
+
+/* Box title: larger and darker */
+body[data-page="app"] .cw-dash-kpis h3 {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    color: var(--cw-ink) !important;
+    margin-bottom: 6px !important;
+}
+
+/* Trend line → pill with an up/down arrow; colour says better (green) or worse (red) */
+body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] {
+    margin-top: 12px !important;
+}
+
+body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: #F2F4F7;
+    color: var(--cw-muted) !important;
+}
+
+body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span.text-green-500 {
+    background: #E9F6F0;
+    color: #2E7D5B !important;
+}
+
+body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span.text-red-500 {
+    background: #FDECEB;
+    color: #C2413A !important;
+}
+
+html.dark body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span { background: rgba(255, 255, 255, .06); }
+html.dark body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span.text-green-500 { background: #17302A; color: #7FD1AE !important; }
+html.dark body[data-page="app"] .cw-dash-kpis [id^="dash-trend-"] > span.text-red-500 { background: #3A1D1B; color: #F28B82 !important; }
+
+/* Donut: thinner ring, no inner shadow */
+body[data-page="app"] #dash-donut-chart + div {
+    inset: 14px !important;
+    box-shadow: none !important;
+    background: var(--cw-card) !important;
+}
+
+/* Recent projects rows */
+body[data-page="app"] .cw-dash-proj:hover {
+    background: var(--cw-panel);
+}
+
+html.dark body[data-page="app"] .cw-dash-proj .bg-gray-100 {
+    background: rgba(255, 255, 255, .06) !important;
+}
+
+/* The dashboard view is a scrolling flex column: keep sections at their natural height */
+body[data-page="app"] #view-dashboard > * {
+    flex-shrink: 0;
+}
+
+/* Dark mode: lift the hero off the dark panel */
+html.dark body[data-page="app"] .cw-dash-hero {
+    background: #1E2836;
+    border: 1px solid rgba(255, 255, 255, .08);
+}
+
+/* Phones keep the existing mobile greeting (plain text, no card — see mobile-nav.css),
+   so undo the hero colours there */
+@media (max-width: 640px) {
+    body[data-page="app"] .cw-dash-hero::before,
+    body[data-page="app"] .cw-dash-hero::after,
+    body[data-page="app"] .cw-dash-dots { display: none; }
+    body[data-page="app"] .cw-dash-hero h2 { color: var(--cw-ink) !important; }
+    body[data-page="app"] .cw-dash-hero p { color: var(--cw-muted) !important; }
+    body[data-page="app"] .view-section .cw-dash-hero .cw-dash-range.bg-white {
+        background: var(--cw-card) !important;
+        border-color: var(--cw-line) !important;
+        border-radius: 0.875rem !important;
+    }
+    body[data-page="app"] .cw-dash-hero .cw-dash-range input,
+    body[data-page="app"] .cw-dash-hero .cw-dash-range i,
+    body[data-page="app"] .cw-dash-hero .cw-dash-range span {
+        color: var(--cw-ink) !important;
+        color-scheme: light;
+    }
+    html.dark body[data-page="app"] .cw-dash-hero .cw-dash-range input { color-scheme: dark; }
+    body[data-page="app"] .cw-dash-hero .cw-dash-range button {
+        background: #F2F4F7 !important;
+        color: var(--cw-ink) !important;
+    }
+}
