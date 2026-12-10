@@ -44,14 +44,14 @@
             }).then(function (r) {
                 var role = r[0].data && r[0].data.company_role, c = r[1].data;
                 if (c && c.name) team.name = c.name;
-                return (c && String(c.created_by) === uid) || role === 'super_admin' ? 1 : role === 'company_admin' ? 2 : 0;
+                return (c && String(c.created_by) === uid) || role === 'admin' || role === 'super_admin' || role === 'company_admin' ? 1 : 0;
             }).catch(function () { return 0; });
         }
         var ws = readLS('workspaces', []).find(function (w) { return String(w.workspace_id) === String(team.id); }) || {};
         var m = readLS('workspace_members', []).find(function (x) { return String(x.workspace_id) === String(team.id) && String(x.user_id) === uid; }) || {};
         if (!uid) return Promise.resolve(0);
         if (ws.name) team.name = ws.name;
-        return Promise.resolve(String(ws.created_by) === uid || m.role === 'super_admin' ? 1 : /admin/.test(m.role || '') ? 2 : 0);
+        return Promise.resolve(String(ws.created_by) === uid || /admin/.test(m.role || '') ? 1 : 0);
     }
 
     // ---------- UI pieces ----------

@@ -69,7 +69,7 @@ const Accounting = {
        everyone else's entries, admins included, wait for that confirmation. The database checks the same rule. */
     isChair() {
         const me = this._me(), ws = this._workspace();
-        if (me.companyRole === 'super_admin') return true;
+        if (me.companyRole === 'admin' || me.companyRole === 'super_admin') return true;
         if (window.TeamAdmin && TeamAdmin.tier && TeamAdmin.tier() === 1) return true;
         return !!(ws && ws.created_by && String(ws.created_by) === String(me.id));
     },

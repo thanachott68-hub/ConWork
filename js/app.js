@@ -642,9 +642,7 @@ const App = {
     /* name shown for someone with the app's 'admin' rights: Admin only for the system Admin emails;
        the team's creator / head is หัวหน้า, a deputy is รองหัวหน้า */
     _adminLabel(u) {
-        if (!u) return 'ผู้บริหาร';
-        if (u.isSystemAdmin) return 'Admin';
-        return u.companyRole === 'company_admin' || u.companyRole === 'admin' ? 'รองผู้บริหาร' : 'ผู้บริหาร';
+        return 'Admin';
     },
 
     /* the team the app is open in (chosen on team.html); every team keeps its own data */
@@ -724,7 +722,7 @@ const App = {
                         id: m.id,
                         workspace_id: m.company_id,
                         user_id: m.user_id,
-                        role: m.company_role === 'company_admin' || m.company_role === 'super_admin' ? 'admin' : 'worker',
+                        role: m.company_role === 'admin' || m.company_role === 'company_admin' || m.company_role === 'super_admin' ? 'admin' : 'worker',
                         joined_at: m.joined_at
                     }));
 
@@ -825,7 +823,7 @@ const App = {
 
                                 /* Admin = only the system Admin emails (js/config.js); the team's creator is หัวหน้า, not Admin */
                                 const isSystemAdmin = typeof cwIsAdminEmail === 'function' && cwIsAdminEmail(email);
-                                const companyRole = (isCompanyCreator || mRole === 'super_admin') ? 'super_admin' : (mRole || 'employee');
+                                const companyRole = (isCompanyCreator || mRole === 'admin' || mRole === 'super_admin' || mRole === 'company_admin') ? 'admin' : 'member';
                                 const roleUser = { role: mappedRole, companyRole, isSystemAdmin };
                                 const jobTitle = isSystemAdmin ? 'Admin' : p?.job_title || (mappedRole === 'reviewer2' ? 'ประธานเจ้าหน้าที่บริหาร' : (mappedRole === 'admin' ? App._adminLabel(roleUser) : (mappedRole === 'reviewer1' ? 'หัวหน้า' : 'พนักงาน')));
 

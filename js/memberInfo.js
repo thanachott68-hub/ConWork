@@ -7,8 +7,8 @@
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var PI = window.PersonalInfo;
     var list = [], open = {}, iLead = false, query = '';
-    var GROUP = [['sys_admin', 'Admin'], ['super_admin', 'หัวหน้า'], ['company_admin', 'รองหัวหน้า'], ['manager', 'หัวหน้างาน'], ['employee', 'พนักงาน'], ['guest', 'ผู้เยี่ยมชม']];
-    var norm = function (r) { r = String(r || 'employee'); return /super/.test(r) ? 'super_admin' : /admin/.test(r) ? 'company_admin' : /manager|reviewer1|supervisor/.test(r) ? 'manager' : r === 'guest' ? 'guest' : 'employee'; };
+    var GROUP = [['sys_admin', 'Admin ระบบ'], ['admin', 'Admin'], ['member', 'Member']];
+    var norm = function (r) { return /admin/.test(String(r || '')) ? 'admin' : 'member'; };
 
     /* app.js declares App with const, so it is not on window */
     var app = function () { return typeof App !== 'undefined' ? App : window.App; };
@@ -45,7 +45,7 @@
             var u = users.find(function (x) { return String(x.user_id) === String(m.user_id); }) || {};
             return {
                 id: String(m.user_id), name: ((u.first_name || '') + ' ' + (u.last_name || '')).trim() || u.name || u.email || 'สมาชิก', email: u.email || '', avatar: u.avatar,
-                role: String(ws.created_by) === String(m.user_id) ? 'super_admin' : norm(m.role), dept: u.department || '', joined: m.joined_at
+                role: String(ws.created_by) === String(m.user_id) ? 'admin' : norm(m.role), dept: u.department || '', joined: m.joined_at
             };
         }));
     }
@@ -114,7 +114,7 @@
     function canRemove(m) {
         var tier = window.TeamAdmin && TeamAdmin.tier ? TeamAdmin.tier() : 0;
         var sysAdmin = !!(window.cwIsAdminEmail && cwIsAdminEmail(me().email));   // the system Admins may remove members too
-        return (tier === 1 || sysAdmin) && !m.self && m.role !== 'super_admin' && m.role !== 'sys_admin';
+        return (tier === 1 || sysAdmin) && !m.self && m.role !== 'sys_admin';
     }
     function removeButton(m) {
         if (!canRemove(m)) return '';
@@ -159,7 +159,7 @@
             ms.forEach(function (m) { if (isAdm(m.email)) m.role = 'sys_admin'; });
             ms = ms.filter(function (m) { return m.self || viewerAdmin || m.role !== 'sys_admin'; });
             var mine = ms.find(function (m) { return m.self; });
-            iLead = !!mine && (mine.role === 'super_admin' || mine.role === 'company_admin');
+            iLead = !!mine && mine.role === 'admin';
             return PI.loadMany(ms.map(function (m) { return m.id; })).then(function (info) {
                 ms.forEach(function (m) { m.info = info[m.id] || null; });
                 var rk = function (r) { return r === 'sys_admin' ? -1 : (PI.RANK[r] == null ? 9 : PI.RANK[r]); };

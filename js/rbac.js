@@ -1,25 +1,28 @@
 /**
- * ConWork — Departments & permissions (ผู้บริหาร → รองผู้บริหาร → หัวหน้า (of a department) → พนักงาน)
- * The rules live in the database (cw_can_edit, row level security and the cw_* functions):
+ * ConWork — Role & departments
+ * Role (per person): Admin = edits everything and manages roles, departments and permissions;
+ *                    Member = sees everything, edits its own work plus the features its department is given.
+ * Department (per person, one each): a set of features the people in it may edit (✓) — everything else is view only.
+ * The rules live in the database (cw_can_edit, row level security, cw_* functions):
  * this page only shows them and sends changes; hiding a button here is a convenience, never the guard.
- * "ตั้งค่าพนักงาน" (view-role-settings): the แผนก box on the left now holds the team's real departments,
- * and the right column is the permission table (ดูอย่างเดียว / ✓ แก้ไขได้) plus who is in which department.
  * Needs js/app.js.
  */
 (function () {
     if (typeof App === 'undefined') return;
 
+    /* the features a department can be given; the database has the same list (cw_modules) */
     const MODULES = [
-        ['projects', 'โปรเจกต์'], ['tasks', 'งาน'], ['reports', 'รายงาน'],
-        ['accounting', 'บัญชี & งบ'], ['employees', 'พนักงาน'], ['settings', 'ตั้งค่าทีม']
+        ['projects', 'โปรเจกต์'], ['tasks', 'งาน'], ['reports', 'รายงาน & KPI'], ['accounting', 'บัญชี & การเงิน'],
+        ['inventory', 'คลังสินค้า'], ['contacts', 'ลูกค้า & ผู้ขาย'], ['employees', 'พนักงาน'], ['attendance', 'เวลาเข้า–ออก'], ['calendar', 'ปฏิทินทีม']
     ];
-    const RANK_TXT = { head: 'ผู้บริหาร', deputy: 'รองผู้บริหาร', member: 'พนักงาน' };
+    const ROLE_TXT = { admin: 'Admin', member: 'Member' };
+    const isAdminRole = r => r === 'admin' || r === 'head' || r === 'deputy';
     /* the features the app already checks (App.hasPermission) and the module each belongs to */
     const FEATURE_MODULE = {
         'สร้างโปรเจกต์': 'projects', 'แก้ไขโปรเจกต์': 'projects', 'ลบโปรเจกต์': 'projects',
         'สร้างหัวข้องาน': 'tasks', 'แก้ไขงาน': 'tasks', 'ลบงาน': 'tasks', 'มอบหมายงาน': 'tasks', 'ตรวจงาน': 'tasks',
         'เพิ่มพนักงาน': 'employees', 'แก้ไขพนักงาน': 'employees', 'ลบพนักงาน': 'employees', 'รีเซ็ตรหัสผ่าน': 'employees',
-        'ตั้งค่าระบบ': 'settings', 'จัดการสิทธิ์': 'settings'
+        'ตั้งค่าระบบ': 'settings', 'จัดการสิทธิ์': 'settings', 'ดูงานทั้งหมด': 'view'
     };
 
     const esc = t => App._esc(t);
@@ -34,7 +37,7 @@
         return data;
     }
     /* edit = ✓ (everyone in the department may edit that section); anything else = ดูอย่างเดียว */
-    const canEditLevel = lv => lv === 'edit_dept';
+    const canEditLevel = lv => lv === 'edit' || lv === 'edit_dept';
 
     const R = { data: null, access: null, draft: {}, error: '' };
 
@@ -47,9 +50,10 @@
     const origHas = App.hasPermission.bind(App);
     App.hasPermission = function (feature) {
         const a = R.access, mod = FEATURE_MODULE[feature];
-        if (!a || !a.rank || !mod) return origHas(feature);
-        if (a.rank === 'head' || a.rank === 'deputy') return true;
-        if (mod === 'settings') return false;
+        if (!a || !(a.role || a.rank) || !mod) return origHas(feature);
+        if (isAdminRole(a.role || a.rank)) return true;
+        if (mod === 'view') return true;          // every member sees everything
+        if (mod === 'settings') return false;     // team settings: Admin only
         const m = a.modules && a.modules[mod];
         if (m && m.can_edit) return true;
         /* work the person created or was given still opens; the database checks the item itself */
@@ -105,6 +109,28 @@
         paint();
     }
 
+    /* the ตำแหน่ง box on the left becomes the Role box: Admin / Member, fixed, with how many people have each */
+    function paintRoles() {
+        const list = document.getElementById('position-list-container'); if (!list || !R.data) return;
+        const card = list.closest('.bg-white');
+        if (card) {
+            const h = card.querySelector('h3'); if (h) h.textContent = 'Role';
+            const input = document.getElementById('new-position-input'); if (input && input.parentElement) input.parentElement.style.display = 'none';
+            const cap = list.previousElementSibling; if (cap && cap.querySelector('span')) cap.querySelector('span').textContent = 'สิทธิ์ตาม Role';
+        }
+        const members = R.data.members || [];
+        const n = r => members.filter(m => (isAdminRole(m.role || m.rank) ? 'admin' : 'member') === r).length;
+        const item = (dot, name, note, count) => `<div class="flex items-start justify-between gap-2 p-2.5 bg-white border border-gray-200 shadow-sm rounded-lg">
+                <div class="min-w-0"><div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full ${dot}"></div><span class="text-sm font-semibold text-gray-800">${name}</span></div>
+                <p class="text-[11px] text-gray-500 mt-1 leading-snug">${note}</p></div>
+                <em class="not-italic text-[11px] text-gray-400 shrink-0">${count} คน</em></div>`;
+        list.innerHTML = item('bg-blue-600', 'Admin', 'แก้ไขได้ทุกอย่าง · กำหนด Role แผนก และสิทธิ์ของแผนก', n('admin'))
+            + item('bg-gray-400', 'Member', 'ดูได้ทุกอย่าง · แก้ไขได้เฉพาะงานของตัวเองและฟีเจอร์ที่แผนกได้รับสิทธิ์', n('member'));
+        list.removeAttribute('draggable');
+        const countEl = document.getElementById('position-total-count');
+        if (countEl) countEl.textContent = 'Role มี 2 แบบ · แผนกเลือกได้ทุกคน';
+    }
+
     /* the แผนก box on the left: the team's real departments, in the box's own look (other pages read the names from it) */
     function paintDepartments() {
         const list = document.getElementById('dept-list-container'); if (!list || !R.data) return;
@@ -129,17 +155,16 @@
             box.innerHTML = `<div class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg p-3">โหลดไม่สำเร็จ: ${esc(R.error)}</div><div>${btn('data-rb="reload"', 'ลองอีกครั้ง')}</div>`;
             return;
         }
-        paintDepartments();
+        paintDepartments(); paintRoles();
         const d = R.data, can = !!d.can_manage, depts = d.departments || [], members = d.members || [];
         const me = String(App.state.currentUser && App.state.currentUser.id);
 
         /* permission table: rows = ตำแหน่ง/แผนก, columns = sections; ✓ = may edit, empty = ดูอย่างเดียว */
-        const lockRow = label => `<tr class="border-t border-gray-100 bg-blue-50/40"><td class="py-2.5 pr-3 text-sm font-semibold text-gray-800 whitespace-nowrap">${label}<div class="text-[11px] font-normal text-gray-400">ตามตำแหน่ง · ล็อก</div></td>${MODULES.map(() => `<td class="py-2.5 px-1 text-center">${tick(true)}</td>`).join('')}</tr>`;
+        const lockRow = label => `<tr class="border-t border-gray-100 bg-blue-50/40"><td class="py-2.5 pr-3 text-sm font-semibold text-gray-800 whitespace-nowrap">${label}<div class="text-[11px] font-normal text-gray-400">ตาม Role · ล็อก</div></td>${MODULES.map(() => `<td class="py-2.5 px-1 text-center">${tick(true)}</td>`).join('')}</tr>`;
         const deptRow = x => {
             const perms = Object.assign({}, x.permissions || {}, R.draft[x.id] || {});
             const off = x.status === 'inactive';
             return `<tr class="border-t border-gray-100 ${off ? 'opacity-60' : ''}"><td class="py-2.5 pr-3 text-sm font-semibold text-gray-800 whitespace-nowrap">${esc(x.name)}${off ? '<div class="text-[11px] font-normal text-gray-400">ปิดใช้งาน</div>' : ''}</td>${MODULES.map(([k]) => {
-                if (k === 'settings') return `<td class="py-2.5 px-1 text-center" title="เฉพาะผู้บริหาร/รองผู้บริหาร">${tick(false)}</td>`;
                 const on = canEditLevel(perms[k]);
                 const changed = R.draft[x.id] && (k in R.draft[x.id]);
                 return `<td class="py-2.5 px-1 text-center">${can
@@ -153,10 +178,10 @@
                 <h3 class="font-bold text-gray-800 text-lg">สิทธิ์การใช้งาน ( Permission )</h3>
                 ${can ? btn('data-rb="audit"', '<i class="fa-solid fa-clock-rotate-left mr-1"></i>ประวัติการเปลี่ยนแปลง') : ''}
             </div>
-            ${can ? '' : '<p class="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 mb-3"><i class="fa-solid fa-lock mr-1"></i>ดูได้อย่างเดียว: เฉพาะผู้บริหารและรองผู้บริหารที่แก้ไขสิทธิ์ได้</p>'}
-            <div class="overflow-x-auto"><table class="min-w-[640px] w-full"><thead><tr class="text-xs text-gray-500"><th class="text-left font-semibold pb-2 pr-3">ตำแหน่ง / แผนก</th>${MODULES.map(([, t], i) => `<th class="font-semibold pb-2 px-1">${i + 1}. ${t}</th>`).join('')}</tr></thead>
-            <tbody>${lockRow('ผู้บริหาร')}${lockRow('รองผู้บริหาร')}${depts.map(deptRow).join('') || `<tr><td colspan="7" class="py-5 text-center text-sm text-gray-400 border-t border-gray-100">ยังไม่มีแผนก — เพิ่มแผนกในกล่อง "แผนก" ทางซ้าย</td></tr>`}</tbody></table></div>
-            <p class="mt-3 text-xs text-gray-500"><span class="inline-flex align-middle mr-1">${tick(true)}</span> = แก้ไขได้ (สร้าง/แก้/ลบ) · ไม่ติ๊ก = ดูอย่างเดียว · ทุกคนดูข้อมูลได้ทุกหมวด · ทุกคนอัปเดตงานที่ตัวเองได้รับมอบหมายได้ · ตั้งค่าทีมเฉพาะผู้บริหาร/รองผู้บริหาร</p>
+            ${can ? '' : '<p class="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 mb-3"><i class="fa-solid fa-lock mr-1"></i>ดูได้อย่างเดียว: เฉพาะ Admin ที่แก้ไขสิทธิ์ได้</p>'}
+            <div class="overflow-x-auto"><table class="min-w-[860px] w-full"><thead><tr class="text-xs text-gray-500"><th class="text-left font-semibold pb-2 pr-3">Role / แผนก</th>${MODULES.map(([, t], i) => `<th class="font-semibold pb-2 px-1">${i + 1}. ${t}</th>`).join('')}</tr></thead>
+            <tbody>${lockRow('Admin')}${depts.map(deptRow).join('') || `<tr><td colspan="${MODULES.length + 1}" class="py-5 text-center text-sm text-gray-400 border-t border-gray-100">ยังไม่มีแผนก — เพิ่มแผนกในกล่อง "แผนก" ทางซ้าย</td></tr>`}</tbody></table></div>
+            <p class="mt-3 text-xs text-gray-500"><span class="inline-flex align-middle mr-1">${tick(true)}</span> = แก้ไขได้ (สร้าง/แก้/ลบ/ดาวน์โหลด) · ไม่ติ๊ก = ดูอย่างเดียว · Member ทุกคนดูข้อมูลได้ทุกหมวด และแก้งานของตัวเองได้ · Member ที่ไม่มีแผนก = ดูอย่างเดียว · ตั้งค่าทีมเฉพาะ Admin</p>
             ${can ? `<div class="mt-4 flex flex-wrap items-center gap-2">${btn(`data-rb="preview"${nDraft ? '' : ' disabled'}`, `บันทึกสิทธิ์${nDraft ? ` (${nDraft})` : ''}`, 'primary')}${nDraft ? btn('data-rb="discard"', 'ยกเลิก') : ''}</div><div id="cw-rb-preview"></div>` : ''}
         </div>`;
 
@@ -164,25 +189,19 @@
         const deptOpts = sel => '<option value="">— ไม่มีแผนก —</option>' + depts.filter(x => x.status === 'active' || String(x.id) === String(sel)).map(x => `<option value="${esc(x.id)}"${String(sel) === String(x.id) ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
         const memRows = members.map(m => {
             const self = String(m.user_id) === me;
-            const headOf = depts.find(x => String(x.head_user_id) === String(m.user_id));
-            const rank = m.rank === 'member' ? (headOf ? 'dept_head' : 'member') : m.rank;
-            const label = { head: 'ผู้บริหาร', deputy: 'รองผู้บริหาร', dept_head: 'หัวหน้า', member: 'พนักงาน' }[rank];
-            let rankCell;
-            if (can && !self && !m.is_creator && (d.is_head || m.rank === 'member')) {
-                const opts = [['member', 'พนักงาน'], ['dept_head', 'หัวหน้า']].concat(d.is_head ? [['deputy', 'รองผู้บริหาร'], ['head', 'ผู้บริหาร']] : []);
-                rankCell = `<select data-rb-rank="${esc(m.user_id)}" class="border border-gray-200 rounded-lg px-2 py-1 text-sm">${opts.map(([v, t]) => `<option value="${v}"${v === rank ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
-            } else {
-                rankCell = `<span class="text-sm font-semibold ${rank === 'head' ? 'text-blue-700' : rank === 'deputy' ? 'text-blue-600' : 'text-gray-700'}">${label}${m.is_creator ? ' · ผู้สร้างทีม' : ''}</span>`;
-            }
-            const deptCell = m.rank !== 'member' ? '<span class="text-xs text-gray-400">ดูแลทุกแผนก</span>'
-                : (can && !self ? `<select data-rb-dept="${esc(m.user_id)}" class="border border-gray-200 rounded-lg px-2 py-1 text-sm max-w-[12rem]">${deptOpts(m.department_id)}</select>`
-                    : `<span class="text-sm text-gray-700">${esc((depts.find(x => String(x.id) === String(m.department_id)) || {}).name || '—')}</span>`);
-            return `<tr class="border-t border-gray-100"><td class="py-2 pr-3"><div class="text-sm font-medium text-gray-800">${esc(m.name)}${self ? ' <span class="text-xs text-gray-400">(คุณ)</span>' : ''}</div><div class="text-xs text-gray-400">${esc(m.email || '')}</div></td><td class="py-2 pr-3">${rankCell}</td><td class="py-2">${deptCell}</td></tr>`;
+            const role = isAdminRole(m.role || m.rank) ? 'admin' : 'member';
+            const roleCell = can && !self && !m.is_creator
+                ? `<select data-rb-rank="${esc(m.user_id)}" class="border border-gray-200 rounded-lg px-2 py-1 text-sm">${['admin', 'member'].map(v => `<option value="${v}"${v === role ? ' selected' : ''}>${ROLE_TXT[v]}</option>`).join('')}</select>`
+                : `<span class="text-sm font-semibold ${role === 'admin' ? 'text-blue-700' : 'text-gray-700'}">${ROLE_TXT[role]}${m.is_creator ? ' · ผู้สร้างทีม' : ''}</span>`;
+            const deptCell = can
+                ? `<select data-rb-dept="${esc(m.user_id)}" class="border border-gray-200 rounded-lg px-2 py-1 text-sm max-w-[13rem]">${deptOpts(m.department_id)}</select>`
+                : `<span class="text-sm text-gray-700">${esc((depts.find(x => String(x.id) === String(m.department_id)) || {}).name || '—')}</span>`;
+            return `<tr class="border-t border-gray-100"><td class="py-2 pr-3"><div class="text-sm font-medium text-gray-800">${esc(m.name)}${self ? ' <span class="text-xs text-gray-400">(คุณ)</span>' : ''}</div><div class="text-xs text-gray-400">${esc(m.email || '')}</div></td><td class="py-2 pr-3">${roleCell}</td><td class="py-2">${deptCell}</td></tr>`;
         }).join('');
         const people = `<div>
-            <div class="mb-3"><h3 class="font-bold text-gray-800">ตำแหน่งและแผนกของสมาชิก</h3>
-            <p class="text-xs text-gray-500 mt-0.5">เลือกแผนกให้แต่ละคน · หัวหน้า = หัวหน้าของแผนกนั้น (แผนกละ 1 คน) · ผู้บริหารแต่งตั้ง/ปลดผู้บริหารและรองผู้บริหารได้ (ผู้สร้างทีมเป็นผู้บริหารเสมอ)</p></div>
-            <div class="overflow-x-auto"><table class="w-full min-w-[480px]"><thead><tr class="text-xs text-gray-500 text-left"><th class="font-semibold pb-2">สมาชิก</th><th class="font-semibold pb-2">ตำแหน่ง</th><th class="font-semibold pb-2">แผนก</th></tr></thead><tbody>${memRows || '<tr><td colspan="3" class="py-4 text-center text-sm text-gray-400">ยังไม่มีสมาชิก</td></tr>'}</tbody></table></div>
+            <div class="mb-3"><h3 class="font-bold text-gray-800">Role และแผนกของสมาชิก</h3>
+            <p class="text-xs text-gray-500 mt-0.5">เลือก Role (Admin / Member) และแผนกให้แต่ละคน · 1 คนอยู่ได้ 1 แผนก · ผู้สร้างทีมเป็น Admin เสมอ · เปลี่ยน Role ของตัวเองไม่ได้</p></div>
+            <div class="overflow-x-auto"><table class="w-full min-w-[480px]"><thead><tr class="text-xs text-gray-500 text-left"><th class="font-semibold pb-2">สมาชิก</th><th class="font-semibold pb-2">Role</th><th class="font-semibold pb-2">แผนก</th></tr></thead><tbody>${memRows || '<tr><td colspan="3" class="py-4 text-center text-sm text-gray-400">ยังไม่มีสมาชิก</td></tr>'}</tbody></table></div>
         </div>`;
 
         box.innerHTML = matrix + people + '<div id="cw-rb-audit"></div>';
@@ -235,7 +254,7 @@
             const dept = (R.data.departments || []).find(x => String(x.id) === id);
             const orig = canEditLevel(dept && dept.permissions && dept.permissions[mod]);
             R.draft[id] = R.draft[id] || {};
-            if (p.checked === orig) delete R.draft[id][mod]; else R.draft[id][mod] = p.checked ? 'edit_dept' : 'view';
+            if (p.checked === orig) delete R.draft[id][mod]; else R.draft[id][mod] = p.checked ? 'edit' : 'view';
             if (!Object.keys(R.draft[id]).length) delete R.draft[id];
             paint(); return;
         }
@@ -248,33 +267,14 @@
         if (rsel) changeRank(rsel.getAttribute('data-rb-rank'), rsel.value);
     }
 
-    /* ตำแหน่ง: ผู้บริหาร / รองผู้บริหาร are team roles; หัวหน้า is the head of the person's department */
+    /* Role: Admin / Member */
     function changeRank(uid, to) {
         const d = R.data, m = (d.members || []).find(x => String(x.user_id) === String(uid)); if (!m) return;
-        const depts = d.departments || [];
-        const myDept = depts.find(x => String(x.id) === String(m.department_id));
-        const headOf = depts.find(x => String(x.head_user_id) === String(uid));
-        const setHead = (dept, user) => rpc('cw_save_department', { p_company: team(), p_id: dept.id, p_name: dept.name, p_description: dept.description || null, p_head: user });
-        if (to === 'dept_head') {
-            if (!myDept) { toast('เลือกแผนกให้คนนี้ก่อน แล้วค่อยตั้งเป็นหัวหน้า', false); paint(); return; }
-            const before = myDept.head_user_id && myDept.head_user_id !== uid ? `\n(หัวหน้าเดิมของแผนกนี้จะกลับเป็นพนักงาน)` : '';
-            if (!confirm(`ตั้ง ${m.name} เป็นหัวหน้าแผนก "${myDept.name}"?${before}`)) { paint(); return; }
-            act(null, async () => { if (m.rank !== 'member') await rpc('set_member_role', { p_company: team(), p_user: uid, p_role: 'employee' }); await setHead(myDept, uid); }, 'ตั้งหัวหน้าแผนกแล้ว');
-            return;
-        }
-        if (to === 'member') {
-            if (!confirm(`เปลี่ยน ${m.name} เป็นพนักงาน?`)) { paint(); return; }
-            act(null, async () => {
-                if (m.rank !== 'member') await rpc('set_member_role', { p_company: team(), p_user: uid, p_role: 'employee' });
-                else if (headOf) await setHead(headOf, null);
-            }, 'เปลี่ยนตำแหน่งแล้ว');
-            return;
-        }
-        const role = to === 'head' ? 'super_admin' : 'company_admin';
-        const msg = to === 'head' ? `แต่งตั้ง ${m.name} เป็นผู้บริหาร? ผู้บริหารแก้ไขได้ทุกหมวด จัดการแผนก/สิทธิ์ และแต่งตั้ง/ปลดผู้บริหารคนอื่นได้`
-            : `ตั้ง ${m.name} เป็นรองผู้บริหาร? รองผู้บริหารแก้ไขได้ทุกหมวดและจัดการแผนก/สิทธิ์ได้`;
+        const msg = to === 'admin'
+            ? `ตั้ง ${m.name} เป็น Admin? Admin แก้ไขได้ทุกอย่าง และจัดการ Role แผนก และสิทธิ์ได้`
+            : `เปลี่ยน ${m.name} เป็น Member? จะแก้ไขได้เฉพาะงานของตัวเองและฟีเจอร์ที่แผนกได้รับสิทธิ์`;
         if (!confirm(msg)) { paint(); return; }
-        act(null, () => rpc('set_member_role', { p_company: team(), p_user: uid, p_role: role }), 'เปลี่ยนตำแหน่งแล้ว');
+        act(null, () => rpc('set_member_role', { p_company: team(), p_user: uid, p_role: to === 'admin' ? 'admin' : 'member' }), 'เปลี่ยน Role แล้ว');
     }
 
     function onClick(e) {
@@ -299,7 +299,7 @@
             const x = depts.find(y => String(y.id) === id) || { name: '?', member_count: 0 };
             return Object.entries(perms).map(([mod, lv]) => {
                 const label = (MODULES.find(m => m[0] === mod) || [mod, mod])[1];
-                if (canEditLevel(lv) && (mod === 'accounting' || mod === 'employees')) wide.push(`${x.name} → ${label}`);
+                if (canEditLevel(lv) && (mod === 'accounting' || mod === 'employees' || mod === 'attendance')) wide.push(`${x.name} → ${label}`);
                 return `<li><b>${esc(x.name)}</b> · ${esc(label)}: ${canEditLevel(lv) ? '<span class="text-emerald-700 font-semibold">แก้ไขได้</span>' : '<span class="text-gray-600 font-semibold">ดูอย่างเดียว</span>'} <span class="text-gray-400">(มีผลกับ ${x.member_count || 0} คน)</span></li>`;
             }).join('');
         }).join('');
@@ -317,12 +317,12 @@
             if (error) throw error;
             const members = R.data.members || [], name = id => { const m = members.find(x => String(x.user_id) === String(id)); return m ? m.name : (id ? 'ผู้ใช้' : 'ระบบ'); };
             const deptName = id => { const d = (R.data.departments || []).find(x => String(x.id) === String(id)); return d ? d.name : (id ? '(แผนกที่ลบแล้ว)' : '—'); };
-            const roleTxt = r => RANK_TXT[{ super_admin: 'head', company_admin: 'deputy' }[r] || 'member'];
-            const ACT = { 'department.create': 'เพิ่มแผนก', 'department.update': 'แก้ไขแผนก', 'department.status': 'เปลี่ยนสถานะแผนก', 'department.delete': 'ลบแผนก', 'department.permissions': 'เปลี่ยนสิทธิ์แผนก', 'member.assignment': 'เปลี่ยนตำแหน่ง/แผนกสมาชิก', 'migration.rbac_demote': 'ปรับเป็นพนักงาน (ระบบ)' };
+            const roleTxt = r => /admin/.test(String(r || '')) ? 'Admin' : 'Member';
+            const ACT = { 'department.create': 'เพิ่มแผนก', 'department.update': 'แก้ไขแผนก', 'department.status': 'เปลี่ยนสถานะแผนก', 'department.delete': 'ลบแผนก', 'department.permissions': 'เปลี่ยนสิทธิ์แผนก', 'member.assignment': 'เปลี่ยน Role/แผนกสมาชิก', 'migration.rbac_demote': 'ปรับเป็นพนักงาน (ระบบ)' };
             const what = r => {
                 if (r.target_type === 'member') {
                     const b = r.before || {}, a = r.after || {}, parts = [];
-                    if (b.role !== a.role) parts.push(`ตำแหน่ง ${roleTxt(b.role)} → ${roleTxt(a.role)}`);
+                    if (roleTxt(b.role) !== roleTxt(a.role)) parts.push(`Role ${roleTxt(b.role)} → ${roleTxt(a.role)}`);
                     if (b.department_id !== a.department_id && ('department_id' in a)) parts.push(`แผนก ${deptName(b.department_id)} → ${deptName(a.department_id)}`);
                     return `${esc(name(r.target_id))}: ${esc(parts.join(', '))}`;
                 }
@@ -347,7 +347,7 @@
         if (!R.data) try { R.data = await rpc('cw_rbac_overview', { p_company: team() }); } catch (e) { return; }
         if (!R.data.can_manage) return;
         const m = (R.data.members || []).find(x => String(x.user_id) === String(uid));
-        if (!m || m.rank !== 'member') return;
+        if (!m) return;
         const dept = (R.data.departments || []).find(x => x.name.trim() === String(deptName || '').trim());
         const want = dept ? dept.id : null;
         if (String(want || '') === String(m.department_id || '')) return;

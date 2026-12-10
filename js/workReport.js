@@ -236,7 +236,7 @@ const WorkReport = {
             <i class="fa-solid ${icon}"></i>${this.L(th, en)}</button>`;
         const kinds = [['week', 'สัปดาห์', 'Week'], ['month', 'เดือน', 'Month'], ['quarter', 'ไตรมาส', 'Quarter'], ['year', 'ปี', 'Year']];
         const targetOptions = this._targetOptions(); // also picks a default target
-        const canExport = this._canExport();
+        const canExportPlan = this._canExport(), canExportRole = this._canExportRole(), canExport = canExportPlan && canExportRole;
         const data = this._collect();
         root.innerHTML = `
         <div class="flex flex-col h-full min-h-0 gap-4" data-no-i18n>
@@ -258,7 +258,7 @@ const WorkReport = {
                     <button type="button" onclick="WorkReport.stepPeriod(1)" class="w-9 h-9 rounded-lg border border-gray-200 hover:bg-gray-50" aria-label="${this.L('ช่วงถัดไป', 'Next period')}"><i class="fa-solid fa-chevron-right text-xs"></i></button>
                     <button type="button" onclick="WorkReport.thisPeriod()" class="px-3 py-1.5 rounded-lg text-sm text-blue-700 hover:bg-blue-50">${this.L('ช่วงปัจจุบัน', 'Current')}</button>
                     <div class="flex flex-wrap items-center gap-2 ml-auto">
-                        ${canExport ? '' : `<span class="text-xs text-amber-700 bg-amber-50 rounded-lg px-2 py-1"><i class="fa-solid fa-lock mr-1"></i>${this.L('แพ็กเกจของทีมนี้ยังไม่รวมการส่งออกรายงาน', "This team's package does not include exporting reports")}</span>`}
+                        ${canExport ? '' : `<span class="text-xs text-amber-700 bg-amber-50 rounded-lg px-2 py-1"><i class="fa-solid fa-lock mr-1"></i>${!canExportPlan ? this.L('แพ็กเกจของทีมนี้ยังไม่รวมการส่งออกรายงาน', "This team's package does not include exporting reports") : this.L('ดาวน์โหลดรายงานได้เฉพาะ Admin และแผนกที่ได้สิทธิ์รายงาน', 'Only Admins and departments with the reports permission can download')}</span>`}
                         <button type="button" onclick="WorkReport.exportExcel()" ${s.busy || !canExport ? 'disabled' : ''} class="px-3 py-2 rounded-xl border border-green-600 text-green-700 hover:bg-green-50 text-sm font-semibold flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"><i class="fa-solid fa-file-excel"></i>Excel</button>
                         <button type="button" onclick="WorkReport.exportPDF()" ${!canExport ? 'disabled' : ''} class="px-3 py-2 rounded-xl border border-red-500 text-red-600 hover:bg-red-50 text-sm font-semibold flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"><i class="fa-solid fa-file-pdf"></i>PDF</button>
                         <button type="button" onclick="WorkReport.share()" ${s.busy || !canExport ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-sm font-semibold flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"><i class="fa-solid fa-share-nodes"></i>${this.L('แชร์', 'Share')}</button>
@@ -286,6 +286,8 @@ const WorkReport = {
 
     /* the team's package decides whether reports can be exported (features.export; no package = allowed) */
     _canExport() { return typeof App === 'undefined' || !App.planAllows || App.planAllows('export'); },
+    /* รายงาน & KPI: Admin, or a department given the reports feature (e.g. HR, บัญชี) may download */
+    _canExportRole() { const a = typeof App !== 'undefined' && App.cwAccess && App.cwAccess(); return !(a && a.modules && a.modules.reports) || !!a.modules.reports.can_edit; },
 
     /* ---------- controls ---------- */
     setScope(scope) { this.state.scope = scope; this.state.targetId = ''; this.render(); },
@@ -442,6 +444,7 @@ const WorkReport = {
     },
 
     async exportExcel() {
+        if (!this._canExportRole()) return;
         if (!this._canExport()) return;
         try {
             this.state.busy = true;
@@ -456,6 +459,7 @@ const WorkReport = {
 
     /* print-ready copy in a hidden frame (no pop-up needed); the browser's "Save as PDF" makes the PDF */
     async exportPDF() {
+        if (!this._canExportRole()) return;
         if (!this._canExport()) return;
         const d = this._collect();
         await this._ensureFinance(d);
@@ -498,6 +502,7 @@ const WorkReport = {
 
     /* share the Excel file with the device's share sheet when possible; otherwise download it */
     async share() {
+        if (!this._canExportRole()) return;
         if (!this._canExport()) return;
         try {
             this.state.busy = true;

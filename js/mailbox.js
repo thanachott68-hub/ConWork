@@ -10,13 +10,13 @@
     var NOFN = /PGRST202|PGRST205|Could not find the (function|table)|does not exist|schema cache/i;
     var NEED_SQL = 'ฐานข้อมูลยังไม่มี Mailbox · รัน conwork-mailbox.sql ใน Supabase (SQL Editor) แล้วลองใหม่';
 
-    var ROLE = { sys_admin: 'Admin', company_admin: 'รองหัวหน้า', manager: 'หัวหน้างาน', employee: 'พนักงาน', guest: 'ผู้เยี่ยมชม', super_admin: 'หัวหน้า' };
+    var ROLE = { sys_admin: 'Admin ระบบ', admin: 'Admin', member: 'Member', company_admin: 'Admin', super_admin: 'Admin', manager: 'Member', employee: 'Member', guest: 'Member' };
     /* the Admin role is never handed out: only the 3 system Admin emails are Admins, added to every team by the database */
-    var ROLES = [['company_admin', 'รองหัวหน้า'], ['manager', 'หัวหน้างาน'], ['employee', 'พนักงาน']];
+    var ROLES = [['admin', 'Admin'], ['member', 'Member']];
     var ADMIN_ONLY = 'Admin ให้ได้เฉพาะอีเมล Admin ของระบบ (3 อีเมลที่กำหนดไว้) เท่านั้น';
     var isAdminEmail = function (e) { return !!(window.cwIsAdminEmail && cwIsAdminEmail(e)); };
     /* the role saved in the database for a role picked on screen */
-    var dbRole = function (role) { return role === 'sys_admin' ? 'company_admin' : role; };
+    var dbRole = function (role) { return role === 'sys_admin' ? 'admin' : role; };
     /* approving someone as Admin: their account email must be one of the Admin emails */
     function checkAdminFor(userId, role) {
         if (role !== 'sys_admin') return Promise.resolve();

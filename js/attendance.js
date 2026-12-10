@@ -511,8 +511,11 @@
         var tier = window.TeamAdmin && TeamAdmin.tier ? TeamAdmin.tier() : 0;
         if (tier === 1 || tier === 2) return true;
         var A = app(), u = (A && A.state && A.state.currentUser) || {};
+        /* Admin, or a department given เวลาเข้า–ออกงาน (HR): the database shows them everyone's records */
+        var acc = A && A.cwAccess && A.cwAccess();
+        if (acc && acc.modules) return !!(acc.modules.attendance && acc.modules.attendance.can_edit);
         if (u.isSystemAdmin) return true;
-        if (['super_admin', 'company_admin', 'manager'].indexOf(u.companyRole) >= 0) return true;
+        if (['admin', 'super_admin', 'company_admin'].indexOf(u.companyRole) >= 0) return true;
         return ['admin', 'reviewer1', 'reviewer2'].indexOf(u.role) >= 0;
     }
     var mins = function (r) {

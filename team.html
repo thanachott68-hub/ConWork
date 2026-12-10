@@ -1014,8 +1014,8 @@
     <script src="js/theme.js?v=6"></script>
     <script src="js/avatar.js?v=2"></script>
     <script src="js/i18n.js?v=21"></script>
-    <script src="js/personalInfo.js?v=2"></script>
-    <script src="js/mailbox.js?v=5"></script>
+    <script src="js/personalInfo.js?v=3"></script>
+    <script src="js/mailbox.js?v=6"></script>
     <script src="js/popdim.js?v=3"></script>
     <script src="js/nav.js?v=11"></script>
     <script>
@@ -1064,7 +1064,7 @@
                 var genCode = function () { var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'COMP-'; for (var i = 0; i < 4; i++) s += c.charAt(Math.floor(Math.random() * c.length)); return s; };
 
                 /* "Admin" is only the system Admins (js/config.js, hidden); company_admin is the team's deputy head */
-                var ROLE = { sys_admin: 'Admin', super_admin: 'Owner', company_admin: 'Deputy head', admin: 'Deputy head', manager: 'Manager', employee: 'Member', member: 'Member', worker: 'Member', guest: 'Guest' };
+                var ROLE = { sys_admin: 'Admin', super_admin: 'Admin', company_admin: 'Admin', admin: 'Admin', manager: 'Member', employee: 'Member', member: 'Member', worker: 'Member', guest: 'Member' };
                 var isLead = function (t) { return t.owner || /admin/.test(t.role); };
 
                 // ---------- load the teams I am in ----------
@@ -1075,7 +1075,7 @@
                             if (res.error) throw res.error;
                             var list = (res.data || []).filter(function (m) { return m.companies; }).map(function (m) {
                                 var c = m.companies;
-                                return { id: String(c.id), name: c.name, code: c.code, personal: !!c.is_personal, role: m.company_role || 'employee', owner: String(c.created_by) === uid || m.company_role === 'super_admin' };
+                                return { id: String(c.id), name: c.name, code: c.code, personal: !!c.is_personal, role: m.company_role || 'employee', owner: String(c.created_by) === uid || m.company_role === 'admin' || m.company_role === 'super_admin' };
                             });
                             var ids = list.map(function (t) { return t.id; });
                             if (!ids.length) return list;
@@ -1561,7 +1561,7 @@
                 $('tm-inbox-list').addEventListener('click', function (e) {
                     var a = e.target.closest('[data-approve]'), d = e.target.closest('[data-decline]'); if (!a && !d) return;
                     var id = (a || d).getAttribute(a ? 'data-approve' : 'data-decline'), q = R.find(function (x) { return x.id === id; }); if (!q) return;
-                    var sel = $('tm-inbox-list').querySelector('[data-role-for="' + id + '"]'), role = sel ? sel.value : 'employee';
+                    var sel = $('tm-inbox-list').querySelector('[data-role-for="' + id + '"]'), role = sel ? sel.value : 'member';
                     if (a && sel && !role) { sel.focus(); return; }
                     var localDecide = function () {
                         var r = reqs(), lq = r.find(function (x) { return x.id === id; });
@@ -1584,11 +1584,11 @@
                         return rpc('decide_request', { p_id: id, p_approve: approve }).then(function (r2) {
                             if (r2.missing) { sbReq = false; return localFn(); }
                             var q = R.find(function (x) { return x.id === id; });
-                            if (approve && q && q.type === 'join' && role !== 'employee') return setRole(q.workspace_id, q.user_id, role).catch(function () { });
+                            if (approve && q && q.type === 'join' && role !== 'member') return setRole(q.workspace_id, q.user_id, role).catch(function () { });
                         });
                     });
                 }
-                var ROLES = [['company_admin', 'Deputy head'], ['manager', 'Manager'], ['employee', 'Member'], ['guest', 'Guest']];
+                var ROLES = [['admin', 'Admin'], ['member', 'Member']];
                 var roleOptions = function (cur) { return ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === cur ? ' selected' : '') + '>' + r[1] + '</option>'; }).join(''); };
                 function setRole(teamId, userId, role) {
                     if (sb) return rpc('set_member_role', { p_company: teamId, p_user: userId, p_role: role }).then(function (res) {
@@ -1635,7 +1635,7 @@
                         /* system Admins (js/config.js): only other Admins see them, labelled Admin; hidden from everyone else */
                         list.forEach(function (m) { if (window.cwIsAdminEmail && cwIsAdminEmail(m.email)) m.role = 'sys_admin'; });
                         list = list.filter(function (m) { return m.id === uid || amAdmin() || m.role !== 'sys_admin'; });
-                        var rank = { sys_admin: -1, super_admin: 0, company_admin: 1, admin: 1, manager: 2, employee: 3, member: 3, worker: 3, guest: 4 };
+                        var rank = { sys_admin: -1, super_admin: 0, company_admin: 0, admin: 0, manager: 1, employee: 1, member: 1, worker: 1, guest: 1 };
                         list.sort(function (a, b) { return (rank[a.role] == null ? 5 : rank[a.role]) - (rank[b.role] == null ? 5 : rank[b.role]) || a.name.localeCompare(b.name); });
                         $('tm-d-count').textContent = list.filter(function (m) { return m.role !== 'sys_admin'; }).length;   // Admins are not counted
                         var canEdit = isLead(t);
@@ -1643,7 +1643,7 @@
                             var self = m.id === uid, isOwner = m.role === 'super_admin';
                             var av = m.avatar || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(m.name) + '&background=random');
                             var roleCell = canEdit && !self && !isOwner && m.role !== 'sys_admin'
-                                ? '<select data-member-role="' + esc(m.id) + '" class="tm-select">' + roleOptions(/admin/.test(m.role) ? 'company_admin' : /member|worker/.test(m.role) ? 'employee' : m.role) + '</select>'
+                                ? '<select data-member-role="' + esc(m.id) + '" class="tm-select">' + roleOptions(/admin/.test(m.role) ? 'admin' : 'member') + '</select>'
                                 : '<span class="tm-chip ' + (isOwner ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600') + '">' + esc(ROLE[m.role] || m.role) + '</span>';
                             return '<div class="flex items-center gap-3 py-2.5"><img src="' + esc(av) + '" alt="" class="w-9 h-9 rounded-full border border-gray-200 object-cover">'
                                 + '<div class="min-w-0 flex-1"><div class="font-medium text-gray-800 truncate" data-no-i18n>' + esc(m.name) + (self ? ' <span class="text-xs text-gray-400">(You)</span>' : '') + '</div>'

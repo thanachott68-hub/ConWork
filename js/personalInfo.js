@@ -26,8 +26,8 @@
     var FIELDS = ['first_name_th', 'last_name_th', 'birth_date', 'gender', 'phone', 'personal_email'];
     var REQUIRED = ['first_name_th', 'last_name_th', 'birth_date', 'gender', 'phone'];
     var GENDER = { male: 'ชาย', female: 'หญิง', unspecified: 'ไม่ระบุ' };
-    var ROLE_TH = { super_admin: 'หัวหน้า', company_admin: 'รองหัวหน้า', admin: 'รองหัวหน้า', manager: 'หัวหน้างาน', employee: 'พนักงาน', member: 'พนักงาน', worker: 'พนักงาน', guest: 'ผู้เยี่ยมชม' };
-    var RANK = { super_admin: 0, company_admin: 1, admin: 1, manager: 2, employee: 3, member: 3, worker: 3, guest: 4 };
+    var ROLE_TH = { super_admin: 'Admin', company_admin: 'Admin', admin: 'Admin', manager: 'Member', employee: 'Member', member: 'Member', worker: 'Member', guest: 'Member' };
+    var RANK = { super_admin: 0, company_admin: 0, admin: 0, manager: 1, employee: 1, member: 1, worker: 1, guest: 1 };
 
     function pick(row) {
         var o = {}; if (!row) return null;
