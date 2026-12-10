@@ -843,3 +843,73 @@ body.cw-ui #view-work-report button.rounded-lg,
 body.cw-ui #view-work-report button.rounded-xl {
     border-radius: 999px !important;
 }
+
+/* ============================================================
+   Accounting (#view-accounting)
+   ============================================================ */
+/* KPI figures in one ink colour at light weight (labels and captions carry the meaning) */
+body.cw-ui #view-accounting .text-xl.font-bold.tabular-nums {
+    color: var(--cw-ink) !important;
+    font-weight: 300 !important;
+    font-size: 26px !important;
+    letter-spacing: -0.03em;
+}
+
+body.cw-ui #view-accounting .flex.bg-gray-100.p-1 {
+    background: #E9ECF1 !important;
+    border-radius: 999px !important;
+    padding: 4px !important;
+}
+
+html.dark body.cw-ui #view-accounting .flex.bg-gray-100.p-1 { background: rgba(255, 255, 255, .06) !important; }
+
+body.cw-ui #view-accounting .flex.bg-gray-100.p-1 > button {
+    border-radius: 999px !important;
+}
+
+body.cw-ui #view-accounting button.rounded-xl {
+    border-radius: 999px !important;
+}
+
+body.cw-ui #view-accounting .rounded-2xl.bg-white {
+    border-color: var(--cw-line) !important;
+    border-radius: var(--cw-card-radius) !important;
+    box-shadow: var(--cw-shadow-card) !important;
+}
+
+body.cw-ui #view-accounting table th {
+    color: var(--cw-muted) !important;
+    font-weight: 600;
+}
+
+/* ============================================================
+   Modals (settings, profile, forms) — one dialog surface
+   ============================================================ */
+body.cw-ui div[id$="-modal"].fixed > div.bg-white,
+body.cw-ui div[id$="-modal"].fixed > div.rounded-2xl,
+body.cw-ui div[id$="-modal"].fixed > div.rounded-3xl {
+    border-radius: 24px !important;
+    border: 1px solid var(--cw-line);
+    box-shadow: 0 2px 4px rgba(16, 24, 40, .04), 0 32px 64px -24px rgba(16, 24, 40, .35) !important;
+}
+
+html.dark body.cw-ui div[id$="-modal"].fixed > div.bg-white { background: var(--cw-card) !important; }
+
+body.cw-ui div[id$="-modal"].fixed.bg-black\/40,
+body.cw-ui div[id$="-modal"].fixed.bg-black\/50 {
+    background-color: rgba(20, 26, 36, .42) !important;
+}
+
+/* settings: neutral icon chips, pill size switch */
+body.cw-ui #settings-modal .w-8.h-8.rounded-full[class*="-100"] {
+    background: #F2F4F7 !important;
+    color: var(--cw-ink) !important;
+}
+
+html.dark body.cw-ui #settings-modal .w-8.h-8.rounded-full[class*="-100"] {
+    background: rgba(255, 255, 255, .06) !important;
+}
+
+body.cw-ui #settings-modal button.rounded-md {
+    border-radius: 999px !important;
+}
