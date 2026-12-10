@@ -1041,3 +1041,84 @@ html:not(.dark) body.cw-ui .view-section .text-red-500 {
         bottom: 10px;
     }
 }
+
+/* ============================================================
+   iPhone 11 and newer (375–440px wide) — touch targets, legible text,
+   safe areas. Higher specificity (html body.cw-ui) because the mobile
+   stylesheets (mobile-stitch.css, mobile-nav.css) load after this file.
+   ============================================================ */
+@media (max-width: 640px) {
+    /* text never below 12px (people row names, week strip, trend notes) */
+    html body.cw-ui #cw-mpeople .nm,
+    html body.cw-ui #cw-mweek button .d,
+    html body.cw-ui .view-section [id^="dash-trend-"],
+    html body.cw-ui .view-section [id^="dash-trend-"] * {
+        font-size: 12px !important;
+    }
+
+    /* touch targets: form controls and text buttons at least 40px tall (Apple HIG 44pt incl. spacing) */
+    html body.cw-ui .view-section input[type="date"],
+    html body.cw-ui .view-section input[type="time"],
+    html body.cw-ui .view-section input[type="text"],
+    html body.cw-ui .view-section input[type="search"],
+    html body.cw-ui .view-section input[type="number"],
+    html body.cw-ui .view-section select {
+        min-height: 40px !important;
+        font-size: 16px !important;   /* 16px stops iOS Safari from zooming in on focus */
+    }
+
+    html body.cw-ui .view-section button:not(.w-6):not(.w-5):not([class*="w-7"]) {
+        min-height: 36px;
+    }
+
+    /* small inline action links ("see all", "search", "clear") get a real hit area */
+    html body.cw-ui #view-dashboard .cw-dash-range button,
+    html body.cw-ui #view-dashboard button.text-blue-600,
+    html body.cw-ui #view-dashboard #chart-filter-yearly,
+    html body.cw-ui #view-dashboard [onclick*="renderDashboardChart('custom')"] {
+        min-height: 36px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    /* the dashboard date range: two inputs side by side need room */
+    html body.cw-ui #view-dashboard .cw-dash-range input[type="date"] {
+        min-width: 0;
+        flex: 1 1 0;
+    }
+
+    /* modals become bottom-sheet sized: full width, respect the home indicator */
+    html body.cw-ui div[id$="-modal"].fixed > div.bg-white {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)) !important;
+        margin-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html body.cw-ui div[id$="-modal"].fixed {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+
+    /* chat composer and bottom areas clear the iPhone home indicator */
+    html body.cw-ui #view-messages .border-t:last-child {
+        padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+/* very narrow (iPhone 12/13 mini, SE-width 375px): keep the hero and stat text from crowding */
+@media (max-width: 380px) {
+    html body.cw-ui .view-section .text-3xl,
+    html body.cw-ui .view-section h2.text-3xl {
+        font-size: 22px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    /* project card ⋮ menu: 12px wide was too small to tap */
+    html body.cw-ui #projects-container button {
+        min-width: 40px;
+        min-height: 40px;
+        margin: -8px -10px -8px 0;
+    }
+}
