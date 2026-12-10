@@ -627,3 +627,118 @@ body.cw-ui .sortable-chosen[data-task-id] {
     transform: none !important;
     transition: none !important;
 }
+
+/* ============================================================
+   Shared: segmented controls (bg-gray-100 p-1 groups) become pills
+   ============================================================ */
+body.cw-ui .view-section .flex.bg-gray-100.p-1 {
+    background: #E9ECF1 !important;
+    border-radius: 999px !important;
+    padding: 4px !important;
+}
+
+html.dark body.cw-ui .view-section .flex.bg-gray-100.p-1 { background: rgba(255, 255, 255, .06) !important; }
+
+body.cw-ui .view-section .flex.bg-gray-100.p-1 > button {
+    border-radius: 999px !important;
+    min-height: 34px;
+}
+
+/* ============================================================
+   Messages (#view-messages) — floating chat card, tinted list, pill composer
+   ============================================================ */
+body.cw-ui #view-messages {
+    padding: 16px;
+}
+
+body.cw-ui #view-messages > div {
+    border: 1px solid var(--cw-line);
+    border-radius: var(--cw-card-radius);
+    box-shadow: var(--cw-shadow-card);
+    background: var(--cw-card) !important;
+}
+
+body.cw-ui #view-messages .chat-list-pane {
+    background: var(--cw-panel) !important;
+    border-right: 1px solid var(--cw-line) !important;
+}
+
+body.cw-ui #view-messages .chat-list-pane > .p-4 {
+    border-bottom-color: var(--cw-line) !important;
+}
+
+body.cw-ui #view-messages .chat-list-pane input[type="text"] {
+    border-radius: 999px !important;
+    border-color: var(--cw-line) !important;
+    background: var(--cw-card) !important;
+}
+
+body.cw-ui #view-messages .chat-list-pane button.border-dashed {
+    border-radius: 999px !important;
+}
+
+/* conversation rows */
+body.cw-ui #chat-list-container > * {
+    border-radius: 14px;
+    margin: 2px 8px;
+}
+
+body.cw-ui #chat-messages-container {
+    background: var(--cw-panel) !important;
+}
+
+/* bubbles: mine = brand blue with a soft lift, theirs = white with hairline */
+body.cw-ui #chat-messages-container .bg-blue-600.rounded-2xl {
+    border-radius: 18px 6px 18px 18px !important;
+    box-shadow: 0 6px 16px rgba(59, 111, 219, .22) !important;
+}
+
+body.cw-ui #chat-messages-container .bg-white.rounded-2xl {
+    border-radius: 6px 18px 18px 18px !important;
+    border-color: var(--cw-line) !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 12px rgba(16, 24, 40, .04) !important;
+}
+
+html.dark body.cw-ui #chat-messages-container .bg-white.rounded-2xl { background: var(--cw-card) !important; }
+
+/* composer */
+body.cw-ui #chat-input {
+    border-radius: 999px !important;
+    border-color: var(--cw-line) !important;
+    min-height: 44px;
+}
+
+/* ============================================================
+   Calendar (#view-calendar)
+   ============================================================ */
+body.cw-ui #view-calendar {
+    gap: 16px !important;
+}
+
+body.cw-ui #cal-month-label {
+    font-size: 24px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+}
+
+body.cw-ui #view-calendar .flex.border.rounded-lg.overflow-hidden {
+    border-radius: 999px !important;
+    border-color: var(--cw-line) !important;
+    box-shadow: none !important;
+}
+
+body.cw-ui #view-calendar button.border.rounded-lg {
+    border-radius: 999px !important;
+    border-color: var(--cw-line) !important;
+    box-shadow: none !important;
+}
+
+body.cw-ui #header-btn-create-event {
+    border-radius: 999px !important;
+}
+
+body.cw-ui #cal-filter-panel {
+    border-radius: 16px !important;
+    border-color: var(--cw-line) !important;
+    box-shadow: 0 12px 32px rgba(16, 24, 40, .12) !important;
+}
