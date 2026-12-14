@@ -155,7 +155,16 @@
     <!-- Start-up loading screen: hidden by cwBootDone() (see css/conwork-ui.css #cw-boot) -->
     <div id="cw-boot" role="status" aria-live="polite">
         <div class="cw-boot-card">
-            <span class="cw-boot-logo"><img src="img/logo.png" alt="" width="60" height="60"></span>
+            <span class="cw-boot-logo"><svg class="cw-boot-typist" viewBox="0 0 60 60" width="56" height="56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="21" cy="15" r="5.5" fill="#DCE7FC" />
+                <path d="M21 22.5C19.5 29 18.8 36 19.5 44" />
+                <path d="M13 44H31M31 44V51M15 44V51" />
+                <path d="M21 27L26 35" />
+                <path class="cw-boot-arm" d="M26 35L34 37.5" />
+                <path d="M32 38H46L49 24" stroke="#4F82EE" stroke-width="2.4" />
+                <path d="M27 40.5H53M49 40.5V51" />
+                <g fill="#4F82EE" stroke="none"><circle class="cw-boot-dot" cx="34" cy="27" r="1.5" /><circle class="cw-boot-dot" cx="38.5" cy="27" r="1.5" /><circle class="cw-boot-dot" cx="43" cy="27" r="1.5" /></g>
+            </svg></span>
             <div class="cw-boot-name" data-no-i18n>ConWork</div>
             <div class="cw-boot-track" aria-hidden="true"><span></span></div>
             <p class="cw-boot-text" data-no-i18n>กำลังเตรียมพื้นที่ทำงาน…</p>
@@ -1986,7 +1995,7 @@
     <script>window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('cw-ready')})})});</script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/conwork-ui.css?v=14">
+    <link rel="stylesheet" href="css/conwork-ui.css?v=15">
     <script src="js/team-mobile.js?v=1"></script>
     <!-- installable app + system notifications (all screen sizes) -->
     <script src="js/pwa.js?v=2"></script>

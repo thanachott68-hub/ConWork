@@ -1471,7 +1471,15 @@ html.dark body.cw-ui[data-page="profile"] .ps-gender input:checked + span { back
     background: #1D232C; border-color: rgba(255,255,255,.06);
     box-shadow: 0 12px 32px -12px rgba(0,0,0,.6);
 }
-#cw-boot .cw-boot-logo img { width: 60px; height: 60px; object-fit: contain; }
+#cw-boot .cw-boot-logo { color: #1C2430; }
+#cw-boot.is-dark .cw-boot-logo { color: #E6EAF0; }
+#cw-boot .cw-boot-typist { display: block; overflow: visible; }
+#cw-boot .cw-boot-arm { transform-box: view-box; transform-origin: 26px 35px; animation: cw-boot-type .32s ease-in-out infinite alternate; }
+#cw-boot .cw-boot-dot { animation: cw-boot-dot 1.2s ease-in-out infinite; }
+#cw-boot .cw-boot-dot:nth-child(2) { animation-delay: .2s; }
+#cw-boot .cw-boot-dot:nth-child(3) { animation-delay: .4s; }
+@keyframes cw-boot-type { from { transform: rotate(-5deg); } to { transform: rotate(3deg); } }
+@keyframes cw-boot-dot { 0%, 100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-1.5px); } }
 #cw-boot .cw-boot-name {
     margin-top: 18px; font-size: 17px; font-weight: 600; letter-spacing: -.01em;
 }
@@ -1492,7 +1500,7 @@ html.dark body.cw-ui[data-page="profile"] .ps-gender input:checked + span { back
 @keyframes cw-boot-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 @keyframes cw-boot-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-    #cw-boot .cw-boot-card { animation: none; }
+    #cw-boot .cw-boot-card, #cw-boot .cw-boot-arm, #cw-boot .cw-boot-dot { animation: none; }
     #cw-boot .cw-boot-track span { width: 100%; animation: cw-boot-pulse 1.6s ease-in-out infinite; }
     @keyframes cw-boot-pulse { 50% { opacity: .35; } }
 }
