@@ -1433,3 +1433,81 @@ html.dark body.cw-ui[data-page="profile"] .ps-gender input:checked + span { back
     body.cw-ui[data-page="profile"] main { padding: 12px !important; }
     body.cw-ui[data-page="profile"] #ps-form { border-radius: 20px !important; }
 }
+
+/* ============ Start-up loading screen (#cw-boot) ============
+   Covers the page while it starts and, in the app, until the first data load ends.
+   Its own colours, because the dark class on <html> is only set later by nav.js. */
+#cw-boot {
+    position: fixed; inset: 0; z-index: 2147483000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background:
+        radial-gradient(60% 50% at 50% 38%, rgba(79,130,238,.10), rgba(79,130,238,0) 70%),
+        #ECEEF2;
+    font-family: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif;
+    color: #1C2430;
+    transition: opacity .28s ease, visibility 0s linear .28s;
+}
+#cw-boot.is-dark {
+    background:
+        radial-gradient(60% 50% at 50% 38%, rgba(79,130,238,.16), rgba(79,130,238,0) 70%),
+        #0E1116;
+    color: #E6EAF0;
+}
+#cw-boot.is-done { opacity: 0; visibility: hidden; }
+#cw-boot .cw-boot-card {
+    display: flex; flex-direction: column; align-items: center;
+    width: 100%; max-width: 280px; text-align: center;
+    animation: cw-boot-in .4s ease both;
+}
+#cw-boot .cw-boot-logo {
+    width: 76px; height: 76px; border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    background: #FFFFFF;
+    border: 1px solid rgba(16,24,40,.06);
+    box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 12px 32px -12px rgba(28,36,48,.22);
+}
+#cw-boot.is-dark .cw-boot-logo {
+    background: #1D232C; border-color: rgba(255,255,255,.06);
+    box-shadow: 0 12px 32px -12px rgba(0,0,0,.6);
+}
+#cw-boot .cw-boot-logo img { width: 60px; height: 60px; object-fit: contain; }
+#cw-boot .cw-boot-name {
+    margin-top: 18px; font-size: 17px; font-weight: 600; letter-spacing: -.01em;
+}
+#cw-boot .cw-boot-track {
+    position: relative; overflow: hidden;
+    width: 132px; height: 3px; margin-top: 18px; border-radius: 999px;
+    background: rgba(79,130,238,.16);
+}
+#cw-boot .cw-boot-track span {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+    border-radius: inherit; background: #4F82EE;
+    animation: cw-boot-slide 1.25s cubic-bezier(.65,0,.35,1) infinite;
+}
+#cw-boot .cw-boot-text {
+    margin-top: 14px; font-size: 13px; line-height: 1.5; color: #64748B;
+}
+#cw-boot.is-dark .cw-boot-text { color: #9AA6B6; }
+@keyframes cw-boot-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@keyframes cw-boot-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+    #cw-boot .cw-boot-card { animation: none; }
+    #cw-boot .cw-boot-track span { width: 100%; animation: cw-boot-pulse 1.6s ease-in-out infinite; }
+    @keyframes cw-boot-pulse { 50% { opacity: .35; } }
+}
+
+/* ============ In-page spinners: a thin ring instead of the FontAwesome glyph ============ */
+body.cw-ui .fa-solid.fa-spinner.fa-spin::before {
+    content: "";
+    display: inline-block; box-sizing: border-box;
+    width: 1em; height: 1em; vertical-align: -.125em;
+    border-radius: 50%;
+    border: 2px solid currentColor; border-right-color: transparent;
+    opacity: .85;
+}
+body.cw-ui .fa-solid.fa-spinner.fa-spin {
+    color: var(--cw-blue, #4F82EE);
+    animation-duration: .8s; animation-timing-function: linear;
+}
+body.cw-ui button .fa-solid.fa-spinner.fa-spin { color: inherit; }

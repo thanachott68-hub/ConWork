@@ -35,7 +35,7 @@ const App = {
         this._loadSettings();
         this._initMobileSidebar();
         this.checkAuth();
-        await this._loadData();
+        try { await this._loadData(); } finally { if (window.cwBootDone) window.cwBootDone(); }   /* lift the start-up loading screen */
         this.bindEvents();
         this._initRichTextEditor();
         this.renderNotifications();

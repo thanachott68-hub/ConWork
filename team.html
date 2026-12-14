@@ -151,6 +151,33 @@
 </head>
 
 <body data-page="team" class="cw-ui text-gray-800 antialiased h-screen overflow-hidden flex flex-col font-sans bg-cream">
+
+    <!-- Start-up loading screen: hidden by cwBootDone() (see css/conwork-ui.css #cw-boot) -->
+    <div id="cw-boot" role="status" aria-live="polite">
+        <div class="cw-boot-card">
+            <span class="cw-boot-logo"><img src="img/logo.png" alt="" width="60" height="60"></span>
+            <div class="cw-boot-name" data-no-i18n>ConWork</div>
+            <div class="cw-boot-track" aria-hidden="true"><span></span></div>
+            <p class="cw-boot-text" data-no-i18n>กำลังเตรียมพื้นที่ทำงาน…</p>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var el = document.getElementById('cw-boot'), s = {};
+            try { s = JSON.parse(localStorage.getItem('conwork_user_settings')) || {}; } catch (e) { }
+            if (s.darkMode) el.classList.add('is-dark');
+            if (s.language === 'en') el.querySelector('.cw-boot-text').textContent = 'Preparing your workspace…';
+            var done = false;
+            window.cwBootDone = function () {
+                if (done) return; done = true;
+                el.classList.add('is-done');
+                setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+            };
+            /* never leave the screen covered if something stalls */
+            setTimeout(window.cwBootDone, 12000);
+        })();
+    </script>
+    <script>window.addEventListener('load', function () { window.cwBootDone && window.cwBootDone(); });</script>
     <style>
         .tm-cover {
             position: relative;
@@ -1959,7 +1986,7 @@
     <script>window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('cw-ready')})})});</script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/conwork-ui.css?v=13">
+    <link rel="stylesheet" href="css/conwork-ui.css?v=14">
     <script src="js/team-mobile.js?v=1"></script>
     <!-- installable app + system notifications (all screen sizes) -->
     <script src="js/pwa.js?v=2"></script>
